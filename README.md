@@ -1,6 +1,6 @@
-# ERPNext
+# ERPNext — Modular Enterprise Operations Interface
 
-ERPNext modular enterprise resource planning web interface for operations, accounting, and inventory workflows.
+**ERPNext** is a streamlined web interface for managing core enterprise resource planning workflows—including accounting ledgers, stock movements, purchasing, and sales orders—designed for fast operational navigation and clear financial visibility.
 
 ## Links
 - **Portfolio:** https://dimensionalpulsar-portafolios.static.hf.space
