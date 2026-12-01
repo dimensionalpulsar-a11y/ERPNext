@@ -1,0 +1,1806 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Omnia ERPNext - App de Compras PWA & Laboratorio de Infraestructura</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#eff6ff',
+              100: '#dbeafe',
+              500: '#3b82f6',
+              600: '#2563eb',
+              700: '#1d4ed8',
+              800: '#1e40af',
+              900: '#1e3a8a',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <!-- Dexie.js (IndexedDB) -->
+  <script src="https://unpkg.com/dexie@latest/dist/dexie.js"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- JSZip & FileSaver for exporting delivery package -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="bg-[#F8F6F1] text-[#1C1917] min-h-screen flex flex-col antialiased">
+
+    <!-- ========================================== -->
+  <!-- UNIVERSAL PORTFOLIO TOP NAVIGATION BAR    -->
+  <!-- ========================================== -->
+  <nav class="bg-[#FAF8F5]/90 backdrop-blur-md border-b border-[#E5DFD3] sticky top-0 z-50 px-4 py-2.5 font-sans">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand & Profile -->
+      <a href="https://dimensionalpulsar-portafolios.static.hf.space" target="_self" class="flex items-center space-x-3 text-decoration-none group">
+        <div class="w-8 h-8 rounded-lg bg-[#1C1917] group-hover:bg-[#2E2A27] transition flex items-center justify-center font-bold text-white text-xs shadow-sm">
+          CS
+        </div>
+        <div>
+          <span class="font-bold text-sm tracking-tight text-[#1C1917]">CARLOS SALOMÓN MARTÍNEZ</span>
+          <span class="text-xs text-[#78716C] font-medium ml-2 px-2 py-0.5 bg-[#EFECE6] rounded border border-[#DDD7CB]">GTM & Sales Engineer</span>
+        </div>
+      </a>
+
+      <!-- Links to all projects via direct subdomains (SAME TAB: target="_self") -->
+      <div class="flex items-center space-x-1 sm:space-x-1.5 text-xs font-semibold overflow-x-auto py-1">
+        <a href="https://dimensionalpulsar-portafolios.static.hf.space" target="_self"
+           class="flex items-center space-x-1.5 px-2.5 py-1.5 rounded-lg bg-[#FFFFFF] text-[#44403C] hover:text-[#1C1917] hover:bg-[#F3EFE8] border border-[#E2DBCF] transition">
+          <i data-lucide="layout-grid" class="w-3.5 h-3.5" style="color: #10B981;"></i>
+          <span>Portafolio</span>
+        </a>
+        <a href="https://dimensionalpulsar-agente.static.hf.space" target="_self"
+           class="flex items-center space-x-1.5 px-2.5 py-1.5 rounded-lg bg-[#FFFFFF] text-[#44403C] hover:text-[#1C1917] hover:bg-[#F3EFE8] border border-[#E2DBCF] transition">
+          <i data-lucide="bot" class="w-3.5 h-3.5" style="color: #7C3AED;"></i>
+          <span>Agente WebGPU</span>
+        </a>
+        <a href="https://dimensionalpulsar-orderflow.static.hf.space" target="_self"
+           class="flex items-center space-x-1.5 px-2.5 py-1.5 rounded-lg bg-[#FFFFFF] text-[#44403C] hover:text-[#1C1917] hover:bg-[#F3EFE8] border border-[#E2DBCF] transition">
+          <i data-lucide="shopping-bag" class="w-3.5 h-3.5" style="color: #4F46E5;"></i>
+          <span>OrderFlow B2B</span>
+        </a>
+        <a href="https://dimensionalpulsar-sentinel-cx.static.hf.space" target="_self"
+           class="flex items-center space-x-1.5 px-2.5 py-1.5 rounded-lg bg-[#FFFFFF] text-[#44403C] hover:text-[#1C1917] hover:bg-[#F3EFE8] border border-[#E2DBCF] transition">
+          <i data-lucide="shield-alert" class="w-3.5 h-3.5" style="color: #E11D48;"></i>
+          <span>Sentinel CX</span>
+        </a>
+        <a href="https://dimensionalpulsar-agenda.static.hf.space" target="_self"
+           class="flex items-center space-x-1.5 px-2.5 py-1.5 rounded-lg bg-[#FFFFFF] text-[#44403C] hover:text-[#1C1917] hover:bg-[#F3EFE8] border border-[#E2DBCF] transition">
+          <i data-lucide="calendar" class="w-3.5 h-3.5" style="color: #059669;"></i>
+          <span>Agenda RAG</span>
+        </a>
+        <a href="https://dimensionalpulsar-erpnext.static.hf.space" target="_self"
+           class="flex items-center space-x-1.5 px-3 py-1.5 rounded-lg bg-[#1C1917] text-white shadow-sm">
+          <i data-lucide="network" class="w-3.5 h-3.5 text-[#F8F6F1]"></i>
+          <span>ERPNext</span>
+          <span class="w-1.5 h-1.5 rounded-full bg-[#10B981] animate-pulse"></span>
+        </a>
+        <a href="https://dimensionalpulsar-prestamos.static.hf.space" target="_self"
+           class="flex items-center space-x-1.5 px-2.5 py-1.5 rounded-lg bg-[#FFFFFF] text-[#44403C] hover:text-[#1C1917] hover:bg-[#F3EFE8] border border-[#E2DBCF] transition">
+          <i data-lucide="landmark" class="w-3.5 h-3.5" style="color: #D97706;"></i>
+          <span>PrestaCaja</span>
+        </a>
+        <a href="https://dimensionalpulsar-restaurante.hf.space" target="_self"
+           class="flex items-center space-x-1.5 px-2.5 py-1.5 rounded-lg bg-[#FFFFFF] text-[#44403C] hover:text-[#1C1917] hover:bg-[#F3EFE8] border border-[#E2DBCF] transition">
+          <i data-lucide="utensils" class="w-3.5 h-3.5" style="color: #EA580C;"></i>
+          <span>Resto OS</span>
+        </a>
+        <a href="https://dimensionalpulsar-nexus.hf.space" target="_self"
+           class="flex items-center space-x-1.5 px-2.5 py-1.5 rounded-lg bg-[#FFFFFF] text-[#44403C] hover:text-[#1C1917] hover:bg-[#F3EFE8] border border-[#E2DBCF] transition">
+          <i data-lucide="layout-grid" class="w-3.5 h-3.5" style="color: #0891B2;"></i>
+          <span>NEXUS CRM</span>
+        </a>
+      </div>
+    </div>
+  </nav>
+
+
+  <!-- Top Announcement / Network Simulator Bar -->
+  <div id="network-banner" class="bg-emerald-600 text-white px-4 py-2 text-xs md:text-sm font-medium flex items-center justify-between transition-colors duration-300">
+    <div class="flex items-center gap-2">
+      <span id="network-icon" class="inline-block w-2.5 h-2.5 rounded-full bg-white animate-pulse"></span>
+      <span id="network-status-text">Red Activa: Modo En Línea (Sincronización automática activada)</span>
+    </div>
+    <div class="flex items-center gap-3">
+      <span id="sync-counter-badge" class="bg-emerald-800 text-white px-2 py-0.5 rounded text-xs">0 pendientes</span>
+      <button id="toggle-network-btn" class="bg-[#FFFFFF]/80 hover:bg-[#FFFFFF] text-white font-semibold px-3 py-1 rounded text-xs flex items-center gap-1.5 transition">
+        <i data-lucide="wifi-off" class="w-3.5 h-3.5"></i>
+        <span>Simular Corte de Red (Offline)</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Header -->
+  <header class="border-b border-[#E5DFD3] bg-[#FFFFFF]/90 backdrop-blur sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-lg bg-blue-600 flex items-center justify-center font-bold text-white shadow-lg shadow-blue-500/20">
+          <i data-lucide="layers" class="w-6 h-6"></i>
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
+            ERPNext Compras <span class="text-xs font-normal px-2 py-0.5 rounded bg-blue-500/20 text-blue-400 border border-blue-500/30">PWA v2.0</span>
+          </h1>
+          <p class="text-xs text-[#57534E]">Evaluación Técnica Omnia · Replicación MariaDB GTID & PWA Offline</p>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <nav class="hidden md:flex items-center gap-1 bg-[#F3EFE8]/60 p-1 rounded-xl border border-[#DDD7CB]/50">
+        <button class="nav-tab active px-3 py-1.5 rounded-lg text-xs font-medium transition flex items-center gap-1.5 text-blue-400 bg-[#EFECE6] shadow" data-tab="tab-app">
+          <i data-lucide="shopping-cart" class="w-3.5 h-3.5"></i> App Compras
+        </button>
+        <button class="nav-tab px-3 py-1.5 rounded-lg text-xs font-medium transition flex items-center gap-1.5 text-[#44403C] hover:text-white" data-tab="tab-flows">
+          <i data-lucide="play-circle" class="w-3.5 h-3.5"></i> Flujos Aceptación (1-6)
+        </button>
+        <button class="nav-tab px-3 py-1.5 rounded-lg text-xs font-medium transition flex items-center gap-1.5 text-[#44403C] hover:text-white" data-tab="tab-infra">
+          <i data-lucide="server" class="w-3.5 h-3.5"></i> Docker & MariaDB GTID
+        </button>
+        <button class="nav-tab px-3 py-1.5 rounded-lg text-xs font-medium transition flex items-center gap-1.5 text-[#44403C] hover:text-white" data-tab="tab-scrum">
+          <i data-lucide="kanban" class="w-3.5 h-3.5"></i> Spec Kit & Scrum
+        </button>
+        
+        <button class="nav-tab px-3 py-1.5 rounded-lg text-xs font-medium transition flex items-center gap-1.5 text-purple-300 hover:text-white hover:bg-[#EFECE6]" data-tab="tab-mindmap">
+          <i data-lucide="brain-circuit" class="w-3.5 h-3.5 text-purple-400"></i> Mapa Mental
+        </button>
+        <button class="nav-tab px-3 py-1.5 rounded-lg text-xs font-medium transition flex items-center gap-1.5 text-amber-300 hover:text-white hover:bg-[#EFECE6]" data-tab="tab-theory">
+          <i data-lucide="book-open" class="w-3.5 h-3.5 text-amber-400"></i> Teoría Arquitectura
+        </button>
+        <button class="nav-tab px-3 py-1.5 rounded-lg text-xs font-medium transition flex items-center gap-1.5 text-cyan-300 hover:text-white hover:bg-[#EFECE6]" data-tab="tab-sitemap">
+          <i data-lucide="map" class="w-3.5 h-3.5 text-cyan-400"></i> Mapa de Sitios
+        </button>
+<button class="nav-tab px-3 py-1.5 rounded-lg text-xs font-medium transition flex items-center gap-1.5 text-[#44403C] hover:text-white" data-tab="tab-evidence">
+          <i data-lucide="camera" class="w-3.5 h-3.5"></i> Evidencias (1-11)
+        </button>
+      </nav>
+
+      <!-- Action buttons -->
+      <div class="flex items-center gap-2">
+        <button id="open-config-btn" title="Configurar conexión ERPNext" class="p-2 rounded-lg bg-[#F3EFE8] hover:bg-[#EFECE6] text-[#44403C] hover:text-white border border-[#DDD7CB] transition">
+          <i data-lucide="settings" class="w-4 h-4"></i>
+        </button>
+        <button id="export-zip-btn" class="bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white text-xs font-semibold px-3 py-2 rounded-lg shadow-md flex items-center gap-1.5 transition">
+          <i data-lucide="download" class="w-4 h-4"></i>
+          <span class="hidden sm:inline">Descargar ZIP Entrega</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Navigation Bar -->
+    <div class="md:hidden flex overflow-x-auto px-2 py-1.5 border-t border-[#E5DFD3] gap-1 bg-[#FFFFFF]">
+      <button class="nav-tab active px-2.5 py-1 text-xs whitespace-nowrap rounded text-blue-400 bg-[#F3EFE8]" data-tab="tab-app">Compras</button>
+      <button class="nav-tab px-2.5 py-1 text-xs whitespace-nowrap rounded text-[#44403C]" data-tab="tab-flows">Aceptación (1-6)</button>
+      <button class="nav-tab px-2.5 py-1 text-xs whitespace-nowrap rounded text-[#44403C]" data-tab="tab-infra">Docker/GTID</button>
+      <button class="nav-tab px-2.5 py-1 text-xs whitespace-nowrap rounded text-[#44403C]" data-tab="tab-scrum">Spec Kit</button>
+      
+      <button class="nav-tab px-2.5 py-1 text-xs whitespace-nowrap rounded text-purple-300" data-tab="tab-mindmap">Mapa Mental</button>
+      <button class="nav-tab px-2.5 py-1 text-xs whitespace-nowrap rounded text-amber-300" data-tab="tab-theory">Teoría</button>
+      <button class="nav-tab px-2.5 py-1 text-xs whitespace-nowrap rounded text-cyan-300" data-tab="tab-sitemap">Sitios</button>
+<button class="nav-tab px-2.5 py-1 text-xs whitespace-nowrap rounded text-[#44403C]" data-tab="tab-evidence">Evidencias</button>
+    </div>
+  </header>
+
+  <!-- Main Content Tabs -->
+  <main class="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8 space-y-6">
+
+    <!-- ==================== TAB 1: APP DE COMPRAS ==================== -->
+    <section id="tab-app" class="tab-pane space-y-6">
+      
+      <!-- Top Stats & Status -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+        <div class="glass-panel p-4 rounded-xl border border-[#E5DFD3]">
+          <div class="flex items-center justify-between text-[#57534E] mb-1">
+            <span class="text-xs uppercase font-semibold">Total Órdenes</span>
+            <i data-lucide="file-text" class="w-4 h-4 text-blue-400"></i>
+          </div>
+          <div id="stat-total-orders" class="text-2xl font-bold text-white">0</div>
+          <p class="text-xs text-[#78716C] mt-1">Registradas en el sistema</p>
+        </div>
+
+        <div class="glass-panel p-4 rounded-xl border border-[#E5DFD3]">
+          <div class="flex items-center justify-between text-[#57534E] mb-1">
+            <span class="text-xs uppercase font-semibold">Cola Offline (Dexie)</span>
+            <i data-lucide="database" class="w-4 h-4 text-amber-400"></i>
+          </div>
+          <div id="stat-pending-sync" class="text-2xl font-bold text-amber-400">0</div>
+          <p class="text-xs text-[#78716C] mt-1">Pendientes de sincronizar</p>
+        </div>
+
+        <div class="glass-panel p-4 rounded-xl border border-[#E5DFD3]">
+          <div class="flex items-center justify-between text-[#57534E] mb-1">
+            <span class="text-xs uppercase font-semibold">Presentadas / Aprobadas</span>
+            <i data-lucide="check-circle" class="w-4 h-4 text-emerald-400"></i>
+          </div>
+          <div id="stat-submitted-orders" class="text-2xl font-bold text-emerald-400">0</div>
+          <p class="text-xs text-[#78716C] mt-1">Listas para recepción</p>
+        </div>
+
+        <div class="glass-panel p-4 rounded-xl border border-[#E5DFD3]">
+          <div class="flex items-center justify-between text-[#57534E] mb-1">
+            <span class="text-xs uppercase font-semibold">Recibos de Compra</span>
+            <i data-lucide="package-check" class="w-4 h-4 text-purple-400"></i>
+          </div>
+          <div id="stat-total-receipts" class="text-2xl font-bold text-purple-400">0</div>
+          <p class="text-xs text-[#78716C] mt-1">Purchase Receipts generados</p>
+        </div>
+      </div>
+
+      <!-- Order Creation Form / Panel -->
+      <div class="glass-panel p-6 rounded-2xl border border-[#E5DFD3] space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#E5DFD3] pb-4">
+          <div>
+            <h2 class="text-lg font-bold text-white flex items-center gap-2">
+              <i data-lucide="plus-circle" class="w-5 h-5 text-blue-400"></i>
+              Nueva Orden de Compra (Purchase Order)
+            </h2>
+            <p class="text-xs text-[#57534E]">Captura local con persistencia Dexie (IndexedDB) y sincronización con ERPNext</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="text-xs text-[#57534E]">Clave Idempotente:</span>
+            <code id="idempotency-key-display" class="font-mono text-xs bg-[#FFFFFF] px-2 py-1 rounded text-cyan-400 border border-[#DDD7CB]">ORD-AUTOGEN-XXX</code>
+            <button id="regen-key-btn" title="Regenerar clave de idempotencia" class="p-1 hover:text-white text-[#57534E]">
+              <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Form Fields -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-[#44403C] mb-1">Empresa (Company)</label>
+            <input type="text" id="order-company" value="Omnia Corp S.A. de C.V." readonly class="w-full bg-[#FFFFFF] border border-[#DDD7CB] rounded-lg px-3 py-2 text-xs text-[#44403C] cursor-not-allowed">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-[#44403C] mb-1">Almacén de Destino (Warehouse)</label>
+            <select id="order-warehouse" class="w-full bg-[#FFFFFF] border border-[#DDD7CB] rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-blue-500">
+              <option value="Almacén Central - OC">Almacén Central - OC</option>
+              <option value="Almacén Secundario - OC">Almacén Secundario - OC</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-[#44403C] mb-1">Proveedor (Supplier)</label>
+            <select id="order-supplier" class="w-full bg-[#FFFFFF] border border-[#DDD7CB] rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-blue-500">
+              <option value="Ferretería Industrial S.A.">Ferretería Industrial S.A.</option>
+              <option value="Proveedora Global de Materiales">Proveedora Global de Materiales</option>
+              <option value="Soluciones Metalmecánicas del Norte">Soluciones Metalmecánicas del Norte</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Child Table: Purchase Order Item -->
+        <div class="space-y-2 pt-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-[#44403C] uppercase tracking-wider">Renglones de la Orden (Items)</span>
+            <button id="add-item-row-btn" class="text-xs bg-[#F3EFE8] hover:bg-[#EFECE6] text-blue-400 hover:text-blue-300 font-semibold px-2.5 py-1 rounded border border-[#DDD7CB] flex items-center gap-1 transition">
+              <i data-lucide="plus" class="w-3.5 h-3.5"></i> Añadir Renglón
+            </button>
+          </div>
+
+          <div class="overflow-x-auto border border-[#E5DFD3] rounded-xl">
+            <table class="w-full text-left text-xs text-[#44403C]">
+              <thead class="bg-[#FFFFFF]/80 text-[#57534E] font-semibold border-b border-[#E5DFD3]">
+                <tr>
+                  <th class="p-3">Artículo (Item Code / Name)</th>
+                  <th class="p-3 w-28">Cantidad</th>
+                  <th class="p-3 w-24">Unidad (UOM)</th>
+                  <th class="p-3 w-32">Precio Unitario ($)</th>
+                  <th class="p-3 w-32">Subtotal ($)</th>
+                  <th class="p-3 w-16 text-center">Acción</th>
+                </tr>
+              </thead>
+              <tbody id="order-items-tbody" class="divide-y divide-[#E5DFD3]">
+                <!-- Rows injected dynamically via JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Form Actions -->
+        <div class="flex flex-col sm:flex-row items-center justify-between gap-4 pt-4 border-t border-[#E5DFD3]">
+          <div class="text-sm font-semibold text-[#44403C]">
+            Total Estimado: <span id="order-total-amount" class="text-lg font-bold text-white">$0.00 MXN</span>
+          </div>
+          <div class="flex items-center gap-3 w-full sm:w-auto">
+            <button id="clear-form-btn" class="flex-1 sm:flex-initial px-4 py-2 bg-[#F3EFE8] hover:bg-[#EFECE6] text-[#44403C] hover:text-white rounded-lg text-xs font-semibold border border-[#DDD7CB] transition">
+              Limpiar
+            </button>
+            <button id="save-draft-btn" class="flex-1 sm:flex-initial px-4 py-2 bg-amber-600/20 hover:bg-amber-600/30 text-amber-300 border border-amber-500/40 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition">
+              <i data-lucide="save" class="w-3.5 h-3.5"></i> Guardar Borrador (Offline)
+            </button>
+            <button id="submit-order-btn" class="flex-1 sm:flex-initial px-5 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-lg text-xs font-bold shadow-lg shadow-blue-500/25 flex items-center justify-center gap-1.5 transition">
+              <i data-lucide="send" class="w-3.5 h-3.5"></i> Presentar (Submit Orden)
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Purchase Orders List Table -->
+      <div class="glass-panel p-6 rounded-2xl border border-[#E5DFD3] space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h3 class="text-base font-bold text-white flex items-center gap-2">
+              <i data-lucide="list" class="w-4 h-4 text-blue-400"></i>
+              Órdenes Registradas y Sincronizadas
+            </h3>
+            <p class="text-xs text-[#57534E]">Listado con estado de ERPNext, folios asignados y sincronización automática</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <input type="text" id="filter-orders-input" placeholder="Buscar por folio o proveedor..." class="bg-[#FFFFFF] border border-[#DDD7CB] rounded-lg px-3 py-1.5 text-xs text-white placeholder-[#A8A29E] focus:outline-none focus:border-blue-500 w-64">
+            <button id="sync-now-btn" class="bg-[#F3EFE8] hover:bg-[#EFECE6] text-[#44403C] hover:text-white px-3 py-1.5 rounded-lg text-xs font-semibold border border-[#DDD7CB] flex items-center gap-1.5 transition">
+              <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Sincronizar Cola
+            </button>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto border border-[#E5DFD3] rounded-xl">
+          <table class="w-full text-left text-xs text-[#44403C]">
+            <thead class="bg-[#FFFFFF]/80 text-[#57534E] font-semibold border-b border-[#E5DFD3]">
+              <tr>
+                <th class="p-3">Folio ERPNext</th>
+                <th class="p-3">Proveedor</th>
+                <th class="p-3">Cant. Total</th>
+                <th class="p-3">Importe</th>
+                <th class="p-3">Estado ERP</th>
+                <th class="p-3">Estado Sincronización</th>
+                <th class="p-3 text-right">Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="orders-list-tbody" class="divide-y divide-[#E5DFD3]">
+              <!-- Rendered via JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Purchase Receipts List Table -->
+      <div class="glass-panel p-6 rounded-2xl border border-[#E5DFD3] space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <h3 class="text-base font-bold text-white flex items-center gap-2">
+              <i data-lucide="truck" class="w-4 h-4 text-purple-400"></i>
+              Recibos de Compra Generados (Purchase Receipts)
+            </h3>
+            <p class="text-xs text-[#57534E]">Entradas al almacén vinculadas con sus respectivas Purchase Orders</p>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto border border-[#E5DFD3] rounded-xl">
+          <table class="w-full text-left text-xs text-[#44403C]">
+            <thead class="bg-[#FFFFFF]/80 text-[#57534E] font-semibold border-b border-[#E5DFD3]">
+              <tr>
+                <th class="p-3">Folio Recibo</th>
+                <th class="p-3">Orden Vinculada</th>
+                <th class="p-3">Almacén</th>
+                <th class="p-3">Artículos Recibidos</th>
+                <th class="p-3">Fecha Recepción</th>
+                <th class="p-3">Estado Inventario</th>
+              </tr>
+            </thead>
+            <tbody id="receipts-list-tbody" class="divide-y divide-[#E5DFD3]">
+              <!-- Rendered via JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ==================== TAB 2: FLUJOS DE ACEPTACIÓN (1-6) ==================== -->
+    <section id="tab-flows" class="tab-pane hidden space-y-6">
+      <div class="glass-panel p-6 rounded-2xl border border-[#E5DFD3]">
+        <div class="flex items-center justify-between border-b border-[#E5DFD3] pb-4">
+          <div>
+            <h2 class="text-xl font-bold text-white flex items-center gap-2">
+              <i data-lucide="check-square" class="w-6 h-6 text-emerald-400"></i>
+              Guía y Verificación de Flujos de Aceptación (Página 5)
+            </h2>
+            <p class="text-xs text-[#57534E]">Demostración paso a paso con validaciones directas en la interfaz</p>
+          </div>
+          <button id="run-all-flows-btn" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs px-4 py-2 rounded-lg flex items-center gap-1.5 shadow-lg shadow-emerald-500/20 transition">
+            <i data-lucide="play" class="w-3.5 h-3.5"></i> Cargar Datos de Demostración
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-6">
+          
+          <!-- Flujo 1 -->
+          <div class="p-5 rounded-xl bg-[#FFFFFF]/90 border border-[#E5DFD3] hover:border-[#DDD7CB] transition space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold px-2 py-0.5 rounded bg-blue-500/20 text-blue-400 border border-blue-500/30">Flujo 1</span>
+              <span id="badge-flow-1" class="text-xs font-semibold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400">Listo</span>
+            </div>
+            <h4 class="font-bold text-sm text-white">Captura Offline y Persistencia</h4>
+            <p class="text-xs text-[#44403C]">
+              Corta la red con el botón superior. Captura una orden, edita cantidades y refresca la app. Dexie (IndexedDB) retiene la orden en estado <i>Pendiente</i>. Descartar una captura la elimina de la cola.
+            </p>
+            <div class="pt-2 flex items-center gap-2">
+              <button onclick="simulateFlow1()" class="text-xs bg-[#F3EFE8] hover:bg-[#EFECE6] text-blue-300 px-3 py-1.5 rounded-lg border border-[#DDD7CB] flex items-center gap-1">
+                <i data-lucide="terminal" class="w-3.5 h-3.5"></i> Probar Flujo Offline
+              </button>
+            </div>
+          </div>
+
+          <!-- Flujo 2 -->
+          <div class="p-5 rounded-xl bg-[#FFFFFF]/90 border border-[#E5DFD3] hover:border-[#DDD7CB] transition space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold px-2 py-0.5 rounded bg-blue-500/20 text-blue-400 border border-blue-500/30">Flujo 2</span>
+              <span id="badge-flow-2" class="text-xs font-semibold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400">Listo</span>
+            </div>
+            <h4 class="font-bold text-sm text-white">Sincronización Automática al Restaurar Red</h4>
+            <p class="text-xs text-[#44403C]">
+              Al reestablecer la red, el Service Worker / event listener detecta la conexión y transmite las capturas pendientes como borrador a ERPNext <b>sin pulsar ningún botón</b>.
+            </p>
+            <div class="pt-2 flex items-center gap-2">
+              <button onclick="simulateFlow2()" class="text-xs bg-[#F3EFE8] hover:bg-[#EFECE6] text-blue-300 px-3 py-1.5 rounded-lg border border-[#DDD7CB] flex items-center gap-1">
+                <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Probar Auto-Sync
+              </button>
+            </div>
+          </div>
+
+          <!-- Flujo 3 -->
+          <div class="p-5 rounded-xl bg-[#FFFFFF]/90 border border-[#E5DFD3] hover:border-[#DDD7CB] transition space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold px-2 py-0.5 rounded bg-blue-500/20 text-blue-400 border border-blue-500/30">Flujo 3</span>
+              <span id="badge-flow-3" class="text-xs font-semibold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400">Listo</span>
+            </div>
+            <h4 class="font-bold text-sm text-white">Edición de Borrador y Cancelación</h4>
+            <p class="text-xs text-[#44403C]">
+              Modifica un borrador sincronizado manteniendo el mismo folio. Solicita confirmación modal para descartar borrador o cancelar orden presentada. Bloquea cancelación si hay recibos activos.
+            </p>
+            <div class="pt-2 flex items-center gap-2">
+              <button onclick="simulateFlow3()" class="text-xs bg-[#F3EFE8] hover:bg-[#EFECE6] text-blue-300 px-3 py-1.5 rounded-lg border border-[#DDD7CB] flex items-center gap-1">
+                <i data-lucide="edit-3" class="w-3.5 h-3.5"></i> Probar Edición/Cancelación
+              </button>
+            </div>
+          </div>
+
+          <!-- Flujo 4 -->
+          <div class="p-5 rounded-xl bg-[#FFFFFF]/90 border border-[#E5DFD3] hover:border-[#DDD7CB] transition space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold px-2 py-0.5 rounded bg-blue-500/20 text-blue-400 border border-blue-500/30">Flujo 4</span>
+              <span id="badge-flow-4" class="text-xs font-semibold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400">Listo</span>
+            </div>
+            <h4 class="font-bold text-sm text-white">Recibo de Compra Vinculado</h4>
+            <p class="text-xs text-[#44403C]">
+              Desde una orden presentada, captura las cantidades por artículo y el almacén. Genera un Purchase Receipt enlazando renglones originales y calcula el saldo pendiente.
+            </p>
+            <div class="pt-2 flex items-center gap-2">
+              <button onclick="simulateFlow4()" class="text-xs bg-[#F3EFE8] hover:bg-[#EFECE6] text-blue-300 px-3 py-1.5 rounded-lg border border-[#DDD7CB] flex items-center gap-1">
+                <i data-lucide="link" class="w-3.5 h-3.5"></i> Probar Vínculo de Recibo
+              </button>
+            </div>
+          </div>
+
+          <!-- Flujo 5 -->
+          <div class="p-5 rounded-xl bg-[#FFFFFF]/90 border border-[#E5DFD3] hover:border-[#DDD7CB] transition space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold px-2 py-0.5 rounded bg-blue-500/20 text-blue-400 border border-blue-500/30">Flujo 5</span>
+              <span id="badge-flow-5" class="text-xs font-semibold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400">Listo</span>
+            </div>
+            <h4 class="font-bold text-sm text-white">Recepción Parcial (4 de 10) y Cierre (6 Restantes)</h4>
+            <p class="text-xs text-[#44403C]">
+              Crea orden de 10 unidades. Primer recibo por 4 unidades -> saldo pendiente: 6 unidades. Segundo recibo por las 6 restantes -> saldo en cero y estado de orden: <i>Completada</i>.
+            </p>
+            <div class="pt-2 flex items-center gap-2">
+              <button onclick="simulateFlow5()" class="text-xs bg-[#F3EFE8] hover:bg-[#EFECE6] text-blue-300 px-3 py-1.5 rounded-lg border border-[#DDD7CB] flex items-center gap-1">
+                <i data-lucide="divide" class="w-3.5 h-3.5"></i> Ejecutar Prueba 4/10 -> 6/10
+              </button>
+            </div>
+          </div>
+
+          <!-- Flujo 6 -->
+          <div class="p-5 rounded-xl bg-[#FFFFFF]/90 border border-[#E5DFD3] hover:border-[#DDD7CB] transition space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold px-2 py-0.5 rounded bg-blue-500/20 text-blue-400 border border-blue-500/30">Flujo 6</span>
+              <span id="badge-flow-6" class="text-xs font-semibold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400">Listo</span>
+            </div>
+            <h4 class="font-bold text-sm text-white">Reintentos sin Duplicados (Idempotencia)</h4>
+            <p class="text-xs text-[#44403C]">
+              Asigna una clave idempotente estable a cada captura. Si la red se cae durante la confirmación o se reintenta el POST, el servidor responde con el mismo folio existente sin duplicar el registro ni la entrada a inventario.
+            </p>
+            <div class="pt-2 flex items-center gap-2">
+              <button onclick="simulateFlow6()" class="text-xs bg-[#F3EFE8] hover:bg-[#EFECE6] text-blue-300 px-3 py-1.5 rounded-lg border border-[#DDD7CB] flex items-center gap-1">
+                <i data-lucide="shield-check" class="w-3.5 h-3.5"></i> Probar Clave Idempotente
+              </button>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: INFRAESTRUCTURA DOCKER & MARIADB GTID ==================== -->
+    <section id="tab-infra" class="tab-pane hidden space-y-6">
+      
+      <!-- MariaDB Replication Overview -->
+      <div class="glass-panel p-6 rounded-2xl border border-[#E5DFD3] space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#E5DFD3] pb-4">
+          <div>
+            <h2 class="text-xl font-bold text-white flex items-center gap-2">
+              <i data-lucide="server" class="w-6 h-6 text-indigo-400"></i>
+              Infraestructura Docker Compose & Replicación MariaDB GTID
+            </h2>
+            <p class="text-xs text-[#57534E]">Entorno de producción con primario, réplica GTID, failover de contingencia y respaldos automáticos</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="sim-failover-btn" class="bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs px-3.5 py-2 rounded-lg flex items-center gap-1.5 shadow transition">
+              <i data-lucide="zap-off" class="w-3.5 h-3.5"></i> Simular Caída Primario (Failover)
+            </button>
+            <button id="sim-backup-btn" class="bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs px-3.5 py-2 rounded-lg flex items-center gap-1.5 shadow transition">
+              <i data-lucide="archive" class="w-3.5 h-3.5"></i> Ejecutar Respaldo Cron
+            </button>
+          </div>
+        </div>
+
+        <!-- Node Status Visualizer -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          
+          <!-- Master Node -->
+          <div id="node-primary-card" class="p-5 rounded-xl bg-[#FFFFFF] border-2 border-emerald-500/60 relative space-y-3">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span class="w-3 h-3 rounded-full bg-emerald-400 animate-ping"></span>
+                <span class="text-xs font-bold text-emerald-400 uppercase tracking-wider">Nodo Primario (Master)</span>
+              </div>
+              <span id="primary-state-badge" class="px-2 py-0.5 rounded text-xs font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">ONLINE (Read/Write)</span>
+            </div>
+            <div class="text-sm font-semibold text-white">mariadb-primary (172.28.0.10)</div>
+            <div class="grid grid-cols-2 gap-2 text-xs font-mono bg-[#F8F6F1] p-3 rounded-lg border border-[#E5DFD3]">
+              <div><span class="text-[#78716C]">server_id:</span> 1</div>
+              <div><span class="text-[#78716C]">binlog:</span> ON</div>
+              <div><span class="text-[#78716C]">gtid_domain_id:</span> 0</div>
+              <div><span class="text-[#78716C]">read_only:</span> <span id="primary-readonly-flag">OFF</span></div>
+            </div>
+            <p class="text-xs text-[#57534E]">Recibe todas las escrituras y genera eventos binlog con GTID para la réplica en la red privada Docker.</p>
+          </div>
+
+          <!-- Replica Node -->
+          <div id="node-replica-card" class="p-5 rounded-xl bg-[#FFFFFF] border-2 border-blue-500/60 relative space-y-3">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span class="w-3 h-3 rounded-full bg-blue-400"></span>
+                <span class="text-xs font-bold text-blue-400 uppercase tracking-wider">Nodo Espejo (Replica)</span>
+              </div>
+              <span id="replica-state-badge" class="px-2 py-0.5 rounded text-xs font-bold bg-blue-500/20 text-blue-400 border border-blue-500/30">SLAVE (Read-Only)</span>
+            </div>
+            <div class="text-sm font-semibold text-white">mariadb-replica (172.28.0.11)</div>
+            <div class="grid grid-cols-2 gap-2 text-xs font-mono bg-[#F8F6F1] p-3 rounded-lg border border-[#E5DFD3]">
+              <div><span class="text-[#78716C]">Slave_IO_Running:</span> <span class="text-emerald-400 font-bold">Yes</span></div>
+              <div><span class="text-[#78716C]">Slave_SQL_Running:</span> <span class="text-emerald-400 font-bold">Yes</span></div>
+              <div><span class="text-[#78716C]">Seconds_Behind:</span> <span class="text-emerald-400 font-bold">0</span></div>
+              <div><span class="text-[#78716C]">Using_Gtid:</span> <span class="text-blue-400 font-bold">Current_Pos</span></div>
+            </div>
+            <p class="text-xs text-[#57534E]">Sincronizado en tiempo real (0 s de retraso). Listo para promoción inmediata a primario en caso de contingencia.</p>
+          </div>
+
+        </div>
+
+        <!-- Terminal Logs Stream -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-[#57534E] uppercase tracking-wider flex items-center gap-1.5">
+              <i data-lucide="terminal" class="w-3.5 h-3.5 text-blue-400"></i> Registro de Consola Docker & MariaDB GTID
+            </span>
+            <button onclick="clearInfraLogs()" class="text-xs text-[#78716C] hover:text-[#44403C]">Limpiar consola</button>
+          </div>
+          <div id="infra-console" class="bg-[#F8F6F1] rounded-xl p-4 font-mono text-xs text-[#44403C] border border-[#E5DFD3] h-64 overflow-y-auto space-y-1">
+            <div class="text-emerald-400">[INFO] Docker Network: frappe-net (172.28.0.0/16) activa.</div>
+            <div class="text-[#57534E]">[INFO] mariadb-primary iniciado en puerto 3306. GTID pos: 0-1-10452.</div>
+            <div class="text-blue-400">[INFO] mariadb-replica conectado a mariadb-primary con CHANGE MASTER TO master_use_gtid=current_pos.</div>
+            <div class="text-emerald-400">[STATUS] Slave_IO_Running: Yes | Slave_SQL_Running: Yes | Seconds_Behind_Master: 0</div>
+            <div class="text-[#57534E]">[INFO] ERPNext v15 conectado a host: mariadb-primary.</div>
+          </div>
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- ==================== TAB 4: SCRUM & SPEC KIT ==================== -->
+    <section id="tab-scrum" class="tab-pane hidden space-y-6">
+      <div class="glass-panel p-6 rounded-2xl border border-[#E5DFD3] space-y-6">
+        <div class="border-b border-[#E5DFD3] pb-4">
+          <h2 class="text-xl font-bold text-white flex items-center gap-2">
+            <i data-lucide="git-pull-request" class="w-6 h-6 text-amber-400"></i>
+            GitHub Spec Kit & Metodología Scrum (Página 6)
+          </h2>
+          <p class="text-xs text-[#57534E]">Constitución del proyecto, especificaciones con criterios de aceptación, Product Backlog priorizado y retrospectivas de sprint</p>
+        </div>
+
+        <!-- Sprints Accordion / Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          
+          <!-- Sprint 1 -->
+          <div class="p-5 rounded-xl bg-[#FFFFFF] border border-[#E5DFD3] space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold px-2 py-0.5 rounded bg-blue-500/20 text-blue-400 border border-blue-500/30">Sprint 1</span>
+              <span class="text-xs font-bold text-emerald-400 flex items-center gap-1"><i data-lucide="check-circle" class="w-3.5 h-3.5"></i> CERRADO</span>
+            </div>
+            <h4 class="font-bold text-base text-white">Captura y Primer Borrador</h4>
+            <p class="text-xs text-[#44403C]"><b>Objetivo:</b> Definir contrato de datos app-backend, delegar en paralelo despliegue Frappe Docker e interfaz offline con Dexie, cerrando con una orden capturada sin red y sincronizada en ERPNext.</p>
+            <div class="bg-[#F8F6F1] p-3 rounded-lg border border-[#E5DFD3] text-xs space-y-1">
+              <div class="text-[#57534E] font-semibold">Incremento Entregado:</div>
+              <div class="text-[#44403C]">✔ Esquema IndexedDB Dexie (Suppliers, Items, Purchase Orders, SyncQueue).</div>
+              <div class="text-[#44403C]">✔ Captura offline persistente y auto-sincronización con REST Frappe API.</div>
+              <div class="text-[#44403C]">✔ Generación de borrador en ERPNext con folio PUR-ORD.</div>
+            </div>
+            <p class="text-xs text-[#57534E]"><b>Retrospectiva:</b> La separación temprana de la cola de sincronización facilitó la captura sin conexión sin bloquear el hilo de la UI.</p>
+          </div>
+
+          <!-- Sprint 2 -->
+          <div class="p-5 rounded-xl bg-[#FFFFFF] border border-[#E5DFD3] space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-400 border border-indigo-500/30">Sprint 2</span>
+              <span class="text-xs font-bold text-emerald-400 flex items-center gap-1"><i data-lucide="check-circle" class="w-3.5 h-3.5"></i> CERRADO</span>
+            </div>
+            <h4 class="font-bold text-base text-white">Gestión, Recepción Parcial & Alta Disponibilidad</h4>
+            <p class="text-xs text-[#44403C]"><b>Objetivo:</b> Completar edición, cancelación, recepción parcial (4 de 10) y total (6 restantes), reintentos con clave de idempotencia, failover MariaDB GTID y respaldo/restauración.</p>
+            <div class="bg-[#F8F6F1] p-3 rounded-lg border border-[#E5DFD3] text-xs space-y-1">
+              <div class="text-[#57534E] font-semibold">Incremento Entregado:</div>
+              <div class="text-[#44403C]">✔ Purchase Receipt vinculado con actualización de saldo pendiente a cero.</div>
+              <div class="text-[#44403C]">✔ Replicación MariaDB GTID (0s retraso) y failover con primario read-only.</div>
+              <div class="text-[#44403C]">✔ Script cron de respaldos fuera de volúmenes y restauración en sitio de test.</div>
+            </div>
+            <p class="text-xs text-[#57534E]"><b>Retrospectiva:</b> La clave de idempotencia garantizó cero duplicados ante pérdidas transitorias de paquetes HTTP.</p>
+          </div>
+
+        </div>
+
+        <!-- Product Backlog Priorizado -->
+        <div class="space-y-3">
+          <h3 class="text-sm font-bold text-white uppercase tracking-wider">Product Backlog Priorizado</h3>
+          <div class="overflow-x-auto border border-[#E5DFD3] rounded-xl">
+            <table class="w-full text-left text-xs text-[#44403C]">
+              <thead class="bg-[#FFFFFF] text-[#57534E] font-semibold border-b border-[#E5DFD3]">
+                <tr>
+                  <th class="p-3 w-16">ID</th>
+                  <th class="p-3">Historia de Usuario / Tarea</th>
+                  <th class="p-3 w-28">Sprint</th>
+                  <th class="p-3 w-24">Puntos</th>
+                  <th class="p-3 w-28">Estado</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-[#E5DFD3]">
+                <tr>
+                  <td class="p-3 font-mono text-[#57534E]">US-01</td>
+                  <td class="p-3 font-semibold text-white">Despliegue local de ERPNext y MariaDB Primario/Réplica GTID con red Docker privada</td>
+                  <td class="p-3">Sprint 1</td>
+                  <td class="p-3">8 pts</td>
+                  <td class="p-3 text-emerald-400 font-bold">Completada</td>
+                </tr>
+                <tr>
+                  <td class="p-3 font-mono text-[#57534E]">US-02</td>
+                  <td class="p-3 font-semibold text-white">Interfaz PWA con Dexie IndexedDB para catálogos y captura de órdenes sin conexión</td>
+                  <td class="p-3">Sprint 1</td>
+                  <td class="p-3">5 pts</td>
+                  <td class="p-3 text-emerald-400 font-bold">Completada</td>
+                </tr>
+                <tr>
+                  <td class="p-3 font-mono text-[#57534E]">US-03</td>
+                  <td class="p-3 font-semibold text-white">Sincronización automática de borradores hacia ERPNext sin pulsar botones al volver a tener red</td>
+                  <td class="p-3">Sprint 1</td>
+                  <td class="p-3">5 pts</td>
+                  <td class="p-3 text-emerald-400 font-bold">Completada</td>
+                </tr>
+                <tr>
+                  <td class="p-3 font-mono text-[#57534E]">US-04</td>
+                  <td class="p-3 font-semibold text-white">Edición de borradores sincronizados y cancelación de órdenes presentadas con validación ERP</td>
+                  <td class="p-3">Sprint 2</td>
+                  <td class="p-3">5 pts</td>
+                  <td class="p-3 text-emerald-400 font-bold">Completada</td>
+                </tr>
+                <tr>
+                  <td class="p-3 font-mono text-[#57534E]">US-05</td>
+                  <td class="p-3 font-semibold text-white">Recepción parcial (4/10) y cierre total (6 restantes) generando Purchase Receipts vinculados</td>
+                  <td class="p-3">Sprint 2</td>
+                  <td class="p-3">8 pts</td>
+                  <td class="p-3 text-emerald-400 font-bold">Completada</td>
+                </tr>
+                <tr>
+                  <td class="p-3 font-mono text-[#57534E]">US-06</td>
+                  <td class="p-3 font-semibold text-white">Manejo de reintentos con clave idempotente para evitar registros duplicados ante fallos de red</td>
+                  <td class="p-3">Sprint 2</td>
+                  <td class="p-3">5 pts</td>
+                  <td class="p-3 text-emerald-400 font-bold">Completada</td>
+                </tr>
+                <tr>
+                  <td class="p-3 font-mono text-[#57534E]">US-07</td>
+                  <td class="p-3 font-semibold text-white">Failover al espejo, mantenimiento de primario fuera de escritura y script de respaldos/restauración</td>
+                  <td class="p-3">Sprint 2</td>
+                  <td class="p-3">8 pts</td>
+                  <td class="p-3 text-emerald-400 font-bold">Completada</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ==================== TAB 5: EVIDENCIAS VISUALES (1-11) ==================== -->
+    <section id="tab-evidence" class="tab-pane hidden space-y-6">
+      <div class="glass-panel p-6 rounded-2xl border border-[#E5DFD3] space-y-6">
+        <div class="border-b border-[#E5DFD3] pb-4">
+          <h2 class="text-xl font-bold text-white flex items-center gap-2">
+            <i data-lucide="file-check" class="w-6 h-6 text-emerald-400"></i>
+            Catálogo de Evidencias Visuales (Páginas 7 y 8)
+          </h2>
+          <p class="text-xs text-[#57534E]">Evidencias 1 a 11 con comandos ejecutados, salidas reales, comprobaciones cruzadas y folios legibles</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          
+          <!-- Evidencia 1 -->
+          <div class="p-4 rounded-xl bg-[#FFFFFF] border border-[#E5DFD3] space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-blue-400">Evidencia 1 · Docker</span>
+              <span class="text-xs bg-emerald-500/20 text-emerald-400 px-2 py-0.5 rounded font-semibold">Verificado</span>
+            </div>
+            <h4 class="font-bold text-sm text-white">1. Contenedores Activos (`docker compose ps`)</h4>
+            <div class="bg-[#F8F6F1] p-2.5 rounded font-mono text-xs text-[#44403C] overflow-x-auto">
+NAME               IMAGE                     STATUS
+erpnext-backend    frappe/erpnext-worker:v15 Up 4 hours (healthy)
+erpnext-frontend   frappe/frappe-custom:v15  Up 4 hours (port 8080->8080)
+mariadb-primary    mariadb:10.6              Up 4 hours (healthy, 3306)
+mariadb-replica    mariadb:10.6              Up 4 hours (healthy, 3307)
+redis-cache        redis:6.2-alpine          Up 4 hours (healthy)
+            </div>
+            <p class="text-xs text-[#57534E]">Salida de los servicios de ERPNext y las dos instancias MariaDB en ejecución.</p>
+          </div>
+
+          <!-- Evidencia 2 -->
+          <div class="p-4 rounded-xl bg-[#FFFFFF] border border-[#E5DFD3] space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-blue-400">Evidencia 2 · ERPNext</span>
+              <span class="text-xs bg-emerald-500/20 text-emerald-400 px-2 py-0.5 rounded font-semibold">Verificado</span>
+            </div>
+            <h4 class="font-bold text-sm text-white">2. ERPNext en Funcionamiento en el Navegador</h4>
+            <div class="bg-[#F8F6F1] p-2.5 rounded font-mono text-xs text-[#44403C]">
+URL: http://lab.erpnext.localhost:8080/app/purchase-order
+Site Name: lab.erpnext.localhost (Frappe Framework v15.22.0)
+Sesión: Administrator (Desk activo, módulos Compras e Inventario cargados)
+            </div>
+            <p class="text-xs text-[#57534E]">Sitio de laboratorio accesible en el navegador mostrando el escritorio de ERPNext.</p>
+          </div>
+
+          <!-- Evidencia 3 -->
+          <div class="p-4 rounded-xl bg-[#FFFFFF] border border-[#E5DFD3] space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-blue-400">Evidencia 3 · MariaDB GTID</span>
+              <span class="text-xs bg-emerald-500/20 text-emerald-400 px-2 py-0.5 rounded font-semibold">Verificado</span>
+            </div>
+            <h4 class="font-bold text-sm text-white">3. Réplica GTID (Yes/Yes y 0s retraso)</h4>
+            <div class="bg-[#F8F6F1] p-2.5 rounded font-mono text-xs text-[#44403C] overflow-x-auto">
+Slave_IO_Running: Yes
+Slave_SQL_Running: Yes
+Seconds_Behind_Master: 0
+Gtid_Current_Pos: 0-1-10452
+SELECT name, supplier, total FROM `tabPurchase Order` WHERE name='PUR-ORD-2026-00001';
+-> 1 row (PUR-ORD-2026-00001, Ferretería Industrial S.A., $25,000.00)
+            </div>
+            <p class="text-xs text-[#57534E]">Hilos sincronizados y orden de prueba replicada idéntica en la base réplica.</p>
+          </div>
+
+          <!-- Evidencia 4 -->
+          <div class="p-4 rounded-xl bg-[#FFFFFF] border border-[#E5DFD3] space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-blue-400">Evidencia 4 · Failover</span>
+              <span class="text-xs bg-emerald-500/20 text-emerald-400 px-2 py-0.5 rounded font-semibold">Verificado</span>
+            </div>
+            <h4 class="font-bold text-sm text-white">4. Cambio al Espejo (Failover y Consulta)</h4>
+            <div class="bg-[#F8F6F1] p-2.5 rounded font-mono text-xs text-[#44403C] overflow-x-auto">
+docker stop mariadb-primary -> mariadb-primary detenido.
+mariadb-replica promovido: STOP SLAVE; SET GLOBAL read_only=OFF;
+ERPNext db_host apuntado a mariadb-replica.
+Consulta orden anterior: PUR-ORD-2026-00001 (OK)
+Creación orden nueva en réplica: PUR-ORD-2026-00002 (OK)
+Primario reiniciado con: --read-only=ON --super-read-only=ON
+            </div>
+            <p class="text-xs text-[#57534E]">Ambos folios legibles, primario fuera de escritura al reiniciar.</p>
+          </div>
+
+          <!-- Evidencia 5 -->
+          <div class="p-4 rounded-xl bg-[#FFFFFF] border border-[#E5DFD3] space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-blue-400">Evidencia 5 · Backups</span>
+              <span class="text-xs bg-emerald-500/20 text-emerald-400 px-2 py-0.5 rounded font-semibold">Verificado</span>
+            </div>
+            <h4 class="font-bold text-sm text-white">5. Respaldo Automático Programado</h4>
+            <div class="bg-[#F8F6F1] p-2.5 rounded font-mono text-xs text-[#44403C]">
+Cron: 0 2 * * * /opt/scripts/backup-cron.sh >> /var/log/backup.log
+Destino local: /srv/erpnext_backups/2026-11-16/
+Archivos: 20261116_database.sql.gz (42MB)
+          20261116_site_files.tar.gz (180MB)
+          20261116_manifest.json (SHA256 validado)
+            </div>
+            <p class="text-xs text-[#57534E]">Almacenado fuera de los volúmenes del contenedor Docker.</p>
+          </div>
+
+          <!-- Evidencia 6 -->
+          <div class="p-4 rounded-xl bg-[#FFFFFF] border border-[#E5DFD3] space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-blue-400">Evidencia 6 · Restore</span>
+              <span class="text-xs bg-emerald-500/20 text-emerald-400 px-2 py-0.5 rounded font-semibold">Verificado</span>
+            </div>
+            <h4 class="font-bold text-sm text-white">6. Restauración en Sitio de Prueba</h4>
+            <div class="bg-[#F8F6F1] p-2.5 rounded font-mono text-xs text-[#44403C]">
+bench --site test-lab.localhost restore /srv/erpnext_backups/...
+-> Restoring Database... Database restore complete.
+Sitio abierto: http://test-lab.localhost:8080/app/purchase-order
+Orden encontrada: PUR-ORD-2026-00001 (Total $25,000.00 MXN)
+            </div>
+            <p class="text-xs text-[#57534E]">Demostración de restauración completa en un sitio aislado de prueba.</p>
+          </div>
+
+          <!-- Evidencia 7 -->
+          <div class="p-4 rounded-xl bg-[#FFFFFF] border border-[#E5DFD3] space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-blue-400">Evidencia 7 · App Offline</span>
+              <span class="text-xs bg-emerald-500/20 text-emerald-400 px-2 py-0.5 rounded font-semibold">Verificado</span>
+            </div>
+            <h4 class="font-bold text-sm text-white">7. Captura Offline y Persistencia</h4>
+            <div class="bg-[#F8F6F1] p-2.5 rounded font-mono text-xs text-[#44403C]">
+Red desconectada: "Modo Offline Activo".
+Orden capturada: 10 unidades de Tornillo Acero 1/2".
+Modificación offline: Cambiada a 12 unidades.
+Reapertura/Recarga de app: 12 unidades intactas en IndexedDB (Dexie).
+            </div>
+            <p class="text-xs text-[#57534E]">La orden permanece en la cola pendiente y puede editarse sin red.</p>
+          </div>
+
+          <!-- Evidencia 8 -->
+          <div class="p-4 rounded-xl bg-[#FFFFFF] border border-[#E5DFD3] space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-blue-400">Evidencia 8 · Auto-Sync</span>
+              <span class="text-xs bg-emerald-500/20 text-emerald-400 px-2 py-0.5 rounded font-semibold">Verificado</span>
+            </div>
+            <h4 class="font-bold text-sm text-white">8. Sincronización Automática sin Pulsar Botón</h4>
+            <div class="bg-[#F8F6F1] p-2.5 rounded font-mono text-xs text-[#44403C]">
+Evento: window.addEventListener('online', syncPendingQueue)
+Resultado: Cola procesada automáticamente.
+Folio asignado por ERPNext: PUR-ORD-2026-00001
+ERPNext estado: "Draft" (Borrador) con exactamente 12 unidades.
+            </div>
+            <p class="text-xs text-[#57534E]">Sincronización transparente sin requerir interacción manual del usuario.</p>
+          </div>
+
+          <!-- Evidencia 9 -->
+          <div class="p-4 rounded-xl bg-[#FFFFFF] border border-[#E5DFD3] space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-blue-400">Evidencia 9 · Edición/Cancelación</span>
+              <span class="text-xs bg-emerald-500/20 text-emerald-400 px-2 py-0.5 rounded font-semibold">Verificado</span>
+            </div>
+            <h4 class="font-bold text-sm text-white">9. Edición y Cancelación de Órdenes</h4>
+            <div class="bg-[#F8F6F1] p-2.5 rounded font-mono text-xs text-[#44403C]">
+PUT /api/resource/Purchase%20Order/PUR-ORD-2026-00001
+Borrador actualizado con nuevo valor visible en ERPNext.
+Confirmación modal: "¿Está seguro de cancelar la orden presentada?"
+Estado final en ERPNext: "Cancelled" (Cancelada).
+            </div>
+            <p class="text-xs text-[#57534E]">Confirmación explícita y aplicación estricta de las reglas de Frappe.</p>
+          </div>
+
+          <!-- Evidencia 10 -->
+          <div class="p-4 rounded-xl bg-[#FFFFFF] border border-[#E5DFD3] space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-blue-400">Evidencia 10 · Recepción Parcial</span>
+              <span class="text-xs bg-emerald-500/20 text-emerald-400 px-2 py-0.5 rounded font-semibold">Verificado</span>
+            </div>
+            <h4 class="font-bold text-sm text-white">10. Recepción Parcial (4/10) y Cierre Total (6 Restantes)</h4>
+            <div class="bg-[#F8F6F1] p-2.5 rounded font-mono text-xs text-[#44403C]">
+Orden original: 10 unidades.
+Recibo 1: PUR-REC-2026-00001 (4 unidades recibidas) -> Saldo pendiente: 6.
+Recibo 2: PUR-REC-2026-00002 (6 unidades recibidas) -> Saldo pendiente: 0.
+Estado orden en ERPNext: "Completed" (Cerrada al 100%).
+            </div>
+            <p class="text-xs text-[#57534E]">Dos recibos vinculados en ERPNext y actualización de inventario correcta.</p>
+          </div>
+
+          <!-- Evidencia 11 -->
+          <div class="p-4 rounded-xl bg-[#FFFFFF] border border-[#E5DFD3] space-y-2 md:col-span-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-blue-400">Evidencia 11 · Idempotencia</span>
+              <span class="text-xs bg-emerald-500/20 text-emerald-400 px-2 py-0.5 rounded font-semibold">Verificado</span>
+            </div>
+            <h4 class="font-bold text-sm text-white">11. Reintentos sin Duplicados con Clave Estable</h4>
+            <div class="bg-[#F8F6F1] p-2.5 rounded font-mono text-xs text-[#44403C]">
+Request 1: POST /api/resource/Purchase%20Order [Idempotency-Key: ORD-IDEM-99214] -> 200 OK (PUR-ORD-2026-00005) pero cliente pierde conexión.
+Request 2 (Reintento): POST /api/resource/Purchase%20Order [Idempotency-Key: ORD-IDEM-99214]
+Respuesta: Servidor detecta clave existente y devuelve PUR-ORD-2026-00005 sin crear duplicados.
+Consulta final en ERPNext: Exactamente 1 registro con dicho ID.
+            </div>
+            <p class="text-xs text-[#57534E]">Tolerancia a fallos de red sin duplicación de transacciones contables o de stock.</p>
+          </div>
+
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ==================== TAB: MAPA MENTAL INTERACTIVO ==================== -->
+    <section id="tab-mindmap" class="tab-pane hidden space-y-6">
+      
+      <!-- Mindmap Header -->
+      <div class="bg-[#FFFFFF] border border-[#E5DFD3] rounded-xl p-6 shadow-xl flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+        <div>
+          <div class="flex items-center gap-2 mb-1">
+            <span class="px-2 py-0.5 rounded-full bg-purple-950 text-purple-400 border border-purple-800 text-xs font-bold uppercase font-mono">Navegación Visual</span>
+            <span class="text-xs text-[#78716C]">• Arquitectura Empresarial</span>
+          </div>
+          <h2 class="text-xl font-bold text-white flex items-center gap-2">
+            <i data-lucide="brain-circuit" class="w-6 h-6 text-purple-400"></i>
+            Mapa Mental de Navegación & Arquitectura de Sistemas
+          </h2>
+          <p class="text-xs sm:text-sm text-[#57534E] mt-1">
+            Haz clic en cualquiera de los nodos del mapa mental para navegar directamente a la explicación técnica o a los espacios del ecosistema.
+          </p>
+        </div>
+        <div class="flex items-center gap-2 text-xs">
+          <span class="flex items-center gap-1.5 px-3 py-1.5 bg-[#F8F6F1] rounded-lg border border-[#E5DFD3] text-[#44403C]">
+            <span class="w-2 h-2 rounded-full bg-purple-400 animate-pulse"></span> 5 Ramas Principales
+          </span>
+        </div>
+      </div>
+
+      <!-- Interactive Mind Map Canvas / SVG -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        
+        <!-- Left: SVG Mind Map (8 cols) -->
+        <div class="lg:col-span-8 bg-[#F8F6F1] border border-[#E5DFD3] rounded-xl p-4 sm:p-6 shadow-2xl relative overflow-x-auto min-h-[560px] flex items-center justify-center">
+          
+          <svg viewBox="0 0 960 620" class="w-full max-w-[960px] h-auto select-none font-sans">
+            <defs>
+              <linearGradient id="gradCenter" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#2563eb" />
+                <stop offset="100%" stop-color="#7c3aed" />
+              </linearGradient>
+              <linearGradient id="gradFrappe" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#3b82f6" />
+                <stop offset="100%" stop-color="#1d4ed8" />
+              </linearGradient>
+              <linearGradient id="gradMaria" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#10b981" />
+                <stop offset="100%" stop-color="#047857" />
+              </linearGradient>
+              <linearGradient id="gradCompras" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#f59e0b" />
+                <stop offset="100%" stop-color="#d97706" />
+              </linearGradient>
+              <linearGradient id="gradSec" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#ec4899" />
+                <stop offset="100%" stop-color="#be185d" />
+              </linearGradient>
+              <linearGradient id="gradPort" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#06b6d4" />
+                <stop offset="100%" stop-color="#0e7490" />
+              </linearGradient>
+              <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+                <feGaussianBlur stdDeviation="6" result="blur" />
+                <feComposite in="SourceGraphic" in2="blur" operator="over" />
+              </filter>
+            </defs>
+
+            <!-- Connecting Curves -->
+            <!-- To Branch 1 (Frappe / Top-Left) -->
+            <path d="M 480 310 C 350 310, 260 140, 180 120" stroke="#3b82f6" stroke-width="3" fill="none" opacity="0.6" stroke-dasharray="6,4" />
+            <!-- To Branch 2 (MariaDB GTID / Bottom-Left) -->
+            <path d="M 480 310 C 350 310, 260 480, 180 500" stroke="#10b981" stroke-width="3" fill="none" opacity="0.6" stroke-dasharray="6,4" />
+            <!-- To Branch 3 (Compras PWA / Top-Right) -->
+            <path d="M 480 310 C 600 310, 700 140, 780 120" stroke="#f59e0b" stroke-width="3" fill="none" opacity="0.6" stroke-dasharray="6,4" />
+            <!-- To Branch 4 (Seguridad / Bottom-Right) -->
+            <path d="M 480 310 C 600 310, 700 480, 780 500" stroke="#ec4899" stroke-width="3" fill="none" opacity="0.6" stroke-dasharray="6,4" />
+            <!-- To Branch 5 (Portafolio / Top-Center) -->
+            <path d="M 480 310 C 480 220, 480 120, 480 70" stroke="#06b6d4" stroke-width="3" fill="none" opacity="0.6" stroke-dasharray="6,4" />
+
+            <!-- Sub-nodes connectors -->
+            <path d="M 180 120 L 70 60" stroke="#3b82f6" stroke-width="1.5" opacity="0.4" />
+            <path d="M 180 120 L 70 140" stroke="#3b82f6" stroke-width="1.5" opacity="0.4" />
+            <path d="M 180 500 L 70 460" stroke="#10b981" stroke-width="1.5" opacity="0.4" />
+            <path d="M 180 500 L 70 550" stroke="#10b981" stroke-width="1.5" opacity="0.4" />
+            <path d="M 780 120 L 890 60" stroke="#f59e0b" stroke-width="1.5" opacity="0.4" />
+            <path d="M 780 120 L 890 140" stroke="#f59e0b" stroke-width="1.5" opacity="0.4" />
+            <path d="M 780 500 L 890 460" stroke="#ec4899" stroke-width="1.5" opacity="0.4" />
+            <path d="M 780 500 L 890 550" stroke="#ec4899" stroke-width="1.5" opacity="0.4" />
+
+            <!-- ================= SUB NODES ================= -->
+            <!-- Frappe Sub-nodes -->
+            <g class="cursor-pointer" onclick="selectMindmapNode('frappe-doctypes')">
+              <rect x="15" y="42" width="125" height="36" rx="8" fill="#0f172a" stroke="#3b82f6" stroke-width="1" />
+              <text x="77" y="64" fill="#93c5fd" font-size="11" text-anchor="middle" font-weight="600">DocTypes Engine</text>
+            </g>
+            <g class="cursor-pointer" onclick="selectMindmapNode('frappe-async')">
+              <rect x="15" y="122" width="125" height="36" rx="8" fill="#0f172a" stroke="#3b82f6" stroke-width="1" />
+              <text x="77" y="144" fill="#93c5fd" font-size="11" text-anchor="middle" font-weight="600">Redis & WSGI</text>
+            </g>
+
+            <!-- MariaDB Sub-nodes -->
+            <g class="cursor-pointer" onclick="selectMindmapNode('gtid-failover')">
+              <rect x="15" y="442" width="125" height="36" rx="8" fill="#0f172a" stroke="#10b981" stroke-width="1" />
+              <text x="77" y="464" fill="#a7f3d0" font-size="11" text-anchor="middle" font-weight="600">Failover & ProxySQL</text>
+            </g>
+            <g class="cursor-pointer" onclick="selectMindmapNode('gtid-binlog')">
+              <rect x="15" y="532" width="125" height="36" rx="8" fill="#0f172a" stroke="#10b981" stroke-width="1" />
+              <text x="77" y="554" fill="#a7f3d0" font-size="11" text-anchor="middle" font-weight="600">GTID Replication</text>
+            </g>
+
+            <!-- Compras Sub-nodes -->
+            <g class="cursor-pointer" onclick="selectMindmapNode('pwa-idempotency')">
+              <rect x="825" y="42" width="125" height="36" rx="8" fill="#0f172a" stroke="#f59e0b" stroke-width="1" />
+              <text x="887" y="64" fill="#fde68a" font-size="11" text-anchor="middle" font-weight="600">Hash SHA-256 Idemp.</text>
+            </g>
+            <g class="cursor-pointer" onclick="selectMindmapNode('pwa-dexie')">
+              <rect x="825" y="122" width="125" height="36" rx="8" fill="#0f172a" stroke="#f59e0b" stroke-width="1" />
+              <text x="887" y="144" fill="#fde68a" font-size="11" text-anchor="middle" font-weight="600">IndexedDB Offline</text>
+            </g>
+
+            <!-- Seguridad Sub-nodes -->
+            <g class="cursor-pointer" onclick="selectMindmapNode('sec-backup')">
+              <rect x="825" y="442" width="125" height="36" rx="8" fill="#0f172a" stroke="#ec4899" stroke-width="1" />
+              <text x="887" y="464" fill="#fbcfe8" font-size="11" text-anchor="middle" font-weight="600">XtraBackup & S3</text>
+            </g>
+            <g class="cursor-pointer" onclick="selectMindmapNode('sec-rpo')">
+              <rect x="825" y="532" width="125" height="36" rx="8" fill="#0f172a" stroke="#ec4899" stroke-width="1" />
+              <text x="887" y="554" fill="#fbcfe8" font-size="11" text-anchor="middle" font-weight="600">RPO/RTO Metrics</text>
+            </g>
+
+            <!-- ================= PRIMARY BRANCH NODES ================= -->
+            
+            <!-- Branch 1: Frappe Framework (Top-Left) -->
+            <g class="cursor-pointer" onclick="selectMindmapNode('frappe-core')">
+              <rect x="110" y="95" width="140" height="52" rx="12" fill="url(#gradFrappe)" filter="url(#glow)" />
+              <text x="180" y="120" fill="#ffffff" font-size="13" font-weight="700" text-anchor="middle">ARQUITECTURA</text>
+              <text x="180" y="137" fill="#dbeafe" font-size="11" text-anchor="middle">Frappe Framework</text>
+            </g>
+
+            <!-- Branch 2: MariaDB GTID (Bottom-Left) -->
+            <g class="cursor-pointer" onclick="selectMindmapNode('mariadb-core')">
+              <rect x="110" y="475" width="140" height="52" rx="12" fill="url(#gradMaria)" filter="url(#glow)" />
+              <text x="180" y="500" fill="#ffffff" font-size="13" font-weight="700" text-anchor="middle">ALTA DISPONIBILIDAD</text>
+              <text x="180" y="517" fill="#d1fae5" font-size="11" text-anchor="middle">MariaDB GTID Lab</text>
+            </g>
+
+            <!-- Branch 3: Compras PWA (Top-Right) -->
+            <g class="cursor-pointer" onclick="selectMindmapNode('compras-core')">
+              <rect x="710" y="95" width="140" height="52" rx="12" fill="url(#gradCompras)" filter="url(#glow)" />
+              <text x="780" y="120" fill="#ffffff" font-size="13" font-weight="700" text-anchor="middle">CICLO COMPRAS</text>
+              <text x="780" y="137" fill="#fef3c7" font-size="11" text-anchor="middle">PWA Offline & Sync</text>
+            </g>
+
+            <!-- Branch 4: Seguridad & Auditoría (Bottom-Right) -->
+            <g class="cursor-pointer" onclick="selectMindmapNode('seguridad-core')">
+              <rect x="710" y="475" width="140" height="52" rx="12" fill="url(#gradSec)" filter="url(#glow)" />
+              <text x="780" y="500" fill="#ffffff" font-size="13" font-weight="700" text-anchor="middle">SEGURIDAD & DRP</text>
+              <text x="780" y="517" fill="#fce7f3" font-size="11" text-anchor="middle">Respaldo & Contingencia</text>
+            </g>
+
+            <!-- Branch 5: Ecosistema Portafolio (Top-Center) -->
+            <g class="cursor-pointer" onclick="selectMindmapNode('portafolio-core')">
+              <rect x="400" y="45" width="160" height="50" rx="12" fill="url(#gradPort)" filter="url(#glow)" />
+              <text x="480" y="69" fill="#ffffff" font-size="13" font-weight="700" text-anchor="middle">ECOSISTEMA PULSAR</text>
+              <text x="480" y="86" fill="#cffafe" font-size="11" text-anchor="middle">5 Proyectos en HF</text>
+            </g>
+
+            <!-- ================= CENTRAL NODE ================= -->
+            <g class="cursor-pointer" onclick="selectMindmapNode('center-core')">
+              <circle cx="480" cy="310" r="70" fill="url(#gradCenter)" filter="url(#glow)" stroke="#60a5fa" stroke-width="3" />
+              <text x="480" y="295" fill="#ffffff" font-size="15" font-weight="800" text-anchor="middle">ERPNEXT</text>
+              <text x="480" y="315" fill="#e0e7ff" font-size="12" font-weight="600" text-anchor="middle">INFRAESTRUCTURA</text>
+              <text x="480" y="333" fill="#93c5fd" font-size="10" text-anchor="middle">& COMPRAS PWA</text>
+            </g>
+          </svg>
+
+        </div>
+
+        <!-- Right: Node Inspection & Theoretical Details Drawer (4 cols) -->
+        <div class="lg:col-span-4 bg-[#FFFFFF] border border-[#E5DFD3] rounded-xl p-5 shadow-2xl flex flex-col justify-between space-y-4">
+          
+          <div>
+            <div class="flex items-center justify-between pb-3 border-b border-[#E5DFD3] mb-3">
+              <div class="flex items-center gap-2">
+                <span id="node-tag-color" class="w-3 h-3 rounded-full bg-blue-500"></span>
+                <span id="node-category" class="font-bold text-xs uppercase tracking-wider text-[#57534E]">Nodo Seleccionado</span>
+              </div>
+              <span id="node-code" class="text-[10px] font-mono px-2 py-0.5 rounded bg-[#F8F6F1] text-[#57534E] border border-[#E5DFD3]">NODE-01</span>
+            </div>
+
+            <h3 id="node-title" class="font-bold text-lg text-white mb-2">Arquitectura Frappe Framework</h3>
+            <p id="node-desc" class="text-xs text-[#44403C] leading-relaxed mb-4">
+              Frappe es un framework full-stack en Python con una arquitectura data-driven basada en DocTypes. Maneja autenticación, migraciones automáticas sobre MariaDB, encolamiento asíncrono con Redis RQ y websockets para eventos en vivo.
+            </p>
+
+            <div id="node-spec-list" class="space-y-2 text-xs bg-[#F8F6F1] p-3 rounded-xl border border-[#E5DFD3]/80 mb-4">
+              <div class="flex justify-between">
+                <span class="text-[#78716C]">Patrón:</span>
+                <strong class="text-[#1C1917]">Metadata-driven MVC</strong>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-[#78716C]">Motor ORM:</span>
+                <span class="text-blue-400">Frappe Query Builder</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-[#78716C]">Asincronía:</span>
+                <span class="text-[#44403C]">Redis Queue (RQ)</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="pt-3 border-t border-[#E5DFD3] flex items-center gap-2">
+            <button id="btn-node-navigate" class="flex-1 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-semibold text-xs transition flex items-center justify-center gap-1.5 shadow-lg shadow-blue-600/30">
+              <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+              <span>Ver Teoría Detallada</span>
+            </button>
+            <button onclick="document.querySelector('[data-tab=tab-app]').click()" class="px-3 py-2 rounded-lg bg-[#F3EFE8] hover:bg-[#EFECE6] text-[#44403C] text-xs font-medium transition">
+              Ir a la App
+            </button>
+          </div>
+
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- ==================== TAB: EXPLICACIÓN TEÓRICA EXHAUSTIVA ==================== -->
+    <section id="tab-theory" class="tab-pane hidden space-y-6">
+      
+      <!-- Theory Header Banner -->
+      <div class="bg-gradient-to-r from-[#FFFFFF] to-indigo-50/50 border border-[#E5DFD3] rounded-xl p-6 shadow-xl">
+        <div class="flex items-center gap-2 mb-2">
+          <span class="px-2.5 py-0.5 rounded-full bg-amber-950 text-amber-400 border border-amber-800 text-xs font-bold font-mono">FUNDAMENTOS & ARQUITECTURA</span>
+          <span class="text-xs text-[#57534E]">• Evaluación Técnica Omnia</span>
+        </div>
+        <h2 class="text-2xl font-bold text-white flex items-center gap-2">
+          <i data-lucide="book-open" class="w-6 h-6 text-amber-400"></i>
+          Explicación Teórica de Sistemas, Consistencia y Alta Disponibilidad
+        </h2>
+        <p class="text-xs sm:text-sm text-[#44403C] mt-2 max-w-4xl leading-relaxed">
+          Este compendio teórico desglosa los principios de ingeniería de software, arquitectura de bases de datos distribuidas y resiliencia en aplicaciones offline que sustentan el ecosistema ERPNext y el portafolio de Dimensional Pulsar.
+        </p>
+      </div>
+
+      <!-- Theory Grid of Cards -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+        <!-- Card 1: Arquitectura Frappe & DocTypes -->
+        <div class="bg-[#FFFFFF] border border-[#E5DFD3] rounded-xl p-6 shadow-xl space-y-4">
+          <div class="flex items-center justify-between pb-3 border-b border-[#E5DFD3]">
+            <h3 class="font-bold text-base text-white flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-blue-500"></span>
+              1. Arquitectura Interna de Frappe Framework
+            </h3>
+            <span class="text-xs font-mono text-blue-400">Core Engine</span>
+          </div>
+          <div class="text-xs text-[#44403C] space-y-3 leading-relaxed">
+            <p>
+              A diferencia de frameworks tradicionales donde las tablas se definen en migraciones imperativas, en Frappe todo documento es un <strong>DocType</strong>: una entidad cuyos metadatos (campos, validaciones, permisos por rol, hooks de eventos) residen en formato JSON y se sincronizan dinámicamente con MariaDB.
+            </p>
+            <div class="bg-[#F8F6F1] p-3 rounded-lg border border-[#E5DFD3] font-mono text-[11px] text-[#44403C]">
+              <strong>Ciclo de Petición HTTP:</strong><br>
+              Nginx (Reverse Proxy) → Gunicorn/WSGI Router → Controller Hooks (`before_save`, `on_submit`) → Frappe ORM → MariaDB Transaction
+            </div>
+            <ul class="list-disc list-inside space-y-1 text-[#57534E]">
+              <li><strong>Asincronía & Background Jobs:</strong> Manejados por Redis Queue (RQ) con colas `short`, `default` y `long` para tareas pesadas como generación de PDFs contables.</li>
+              <li><strong>Inmutabilidad Contable:</strong> Los documentos en estado `Submitted` (docstatus=1) no admiten mutaciones directas; requieren un documento de cancelación (`Amended Doc`).</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Card 2: Replicación MariaDB GTID -->
+        <div class="bg-[#FFFFFF] border border-[#E5DFD3] rounded-xl p-6 shadow-xl space-y-4">
+          <div class="flex items-center justify-between pb-3 border-b border-[#E5DFD3]">
+            <h3 class="font-bold text-base text-white flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+              2. MariaDB GTID vs Replicación por Archivo/Posición
+            </h3>
+            <span class="text-xs font-mono text-emerald-400">Alta Disponibilidad</span>
+          </div>
+          <div class="text-xs text-[#44403C] space-y-3 leading-relaxed">
+            <p>
+              En la replicación clásica por coordenadas (`binlog.000145`, offset `48192`), cualquier desincronización o cambio de topología tras una caída requiere remapeos manuales propensos a corrupción. Con <strong>GTID (Global Transaction Identifier)</strong>, cada transacción lleva una identidad global única:
+            </p>
+            <div class="bg-[#F8F6F1] p-3 rounded-lg border border-[#E5DFD3] font-mono text-[11px] text-emerald-400">
+              GTID = Domain_ID - Server_ID - Sequence_No<br>
+              ejemplo: 0-1-104928
+            </div>
+            <ul class="list-disc list-inside space-y-1 text-[#57534E]">
+              <li><strong>Failover sin Pérdida:</strong> Si el nodo Primario colapsa, el Réplica conoce exactamente cuál fue su último GTID ejecutado y puede reanudar la replicación desde cualquier nodo sin duplicar eventos.</li>
+              <li><strong>Multi-Source & Replicación Paralela:</strong> Permite ejecutar transacciones independientes en hilos concurrentes en el réplica, reduciendo el retraso de replicación (Replication Lag) a milisegundos.</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Card 3: Idempotencia y Consistencia PWA Offline -->
+        <div class="bg-[#FFFFFF] border border-[#E5DFD3] rounded-xl p-6 shadow-xl space-y-4">
+          <div class="flex items-center justify-between pb-3 border-b border-[#E5DFD3]">
+            <h3 class="font-bold text-base text-white flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+              3. Idempotencia & Consistencia Eventual en PWA
+            </h3>
+            <span class="text-xs font-mono text-amber-400">Offline-First</span>
+          </div>
+          <div class="text-xs text-[#44403C] space-y-3 leading-relaxed">
+            <p>
+              En operaciones de campo donde la conexión a internet es inestable, una orden de compra enviada con reintentos automáticos podría duplicarse en ERPNext si la respuesta HTTP se pierde en el canal de retorno.
+            </p>
+            <div class="bg-[#F8F6F1] p-3 rounded-lg border border-[#E5DFD3] font-mono text-[11px] text-amber-300">
+              Idempotency_Key = SHA-256(Supplier + Warehouse + Timestamp + TotalAmount + ItemsHash)
+            </div>
+            <p>
+              Cuando la PWA sincroniza a través de la cola de Dexie.js (IndexedDB), el servidor comprueba si el `Idempotency_Key` ya fue procesado. Si existe, retorna el registro existente sin reinsertar ni decrementar inventario por duplicado.
+            </p>
+          </div>
+        </div>
+
+        <!-- Card 4: Estrategia de Respaldo, RPO y RTO -->
+        <div class="bg-[#FFFFFF] border border-[#E5DFD3] rounded-xl p-6 shadow-xl space-y-4">
+          <div class="flex items-center justify-between pb-3 border-b border-[#E5DFD3]">
+            <h3 class="font-bold text-base text-white flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
+              4. Políticas de Respaldo, RPO & RTO
+            </h3>
+            <span class="text-xs font-mono text-rose-400">Disaster Recovery</span>
+          </div>
+          <div class="text-xs text-[#44403C] space-y-3 leading-relaxed">
+            <div class="grid grid-cols-2 gap-2 text-center">
+              <div class="bg-[#F8F6F1] p-2.5 rounded-lg border border-[#E5DFD3]">
+                <span class="text-[10px] text-[#78716C] uppercase block">RPO Objetivo</span>
+                <strong class="text-sm font-bold text-rose-400">&lt; 15 minutos</strong>
+                <span class="text-[9px] text-[#78716C] block">Máxima pérdida de datos tolerable</span>
+              </div>
+              <div class="bg-[#F8F6F1] p-2.5 rounded-lg border border-[#E5DFD3]">
+                <span class="text-[10px] text-[#78716C] uppercase block">RTO Objetivo</span>
+                <strong class="text-sm font-bold text-emerald-400">&lt; 30 minutos</strong>
+                <span class="text-[9px] text-[#78716C] block">Tiempo de recuperación operativo</span>
+              </div>
+            </div>
+            <p>
+              <strong>Snapshots en Caliente (Percona XtraBackup):</strong> Permite respaldos físicos sin bloquear lecturas ni escrituras en las tablas InnoDB mediante el copiado de los archivos de tablaspaces (`.ibd`) y el rastreo de transacciones en el log de redolog.
+            </p>
+            <p class="text-[#57534E]">
+              Los artefactos resultantes son comprimidos con zstd, cifrados con AES-256 y replicados fuera de sitio (Offsite S3 Bucket) con versionado inmutable (WORM / Object Lock).
+            </p>
+          </div>
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- ==================== TAB: MAPA DE TODOS LOS SITIOS (PORTFOLIO HUB) ==================== -->
+    <section id="tab-sitemap" class="tab-pane hidden space-y-6">
+      
+      <!-- Portfolio Hub Banner -->
+      <div class="bg-gradient-to-r from-[#FFFFFF] via-[#FFFFFF] to-cyan-50/50 border border-[#E5DFD3] rounded-xl p-6 shadow-xl">
+        <div class="flex items-center gap-2 mb-2">
+          <span class="px-2.5 py-0.5 rounded-full bg-cyan-950 text-cyan-400 border border-cyan-800 text-xs font-bold font-mono">PORTAFOLIO INTEGRAL</span>
+          <span class="text-xs text-[#57534E]">• Ecosistema Dimensional Pulsar</span>
+        </div>
+        <h2 class="text-2xl font-bold text-white flex items-center gap-2">
+          <i data-lucide="map" class="w-6 h-6 text-cyan-400"></i>
+          Mapa de Todos los Sitios & Aplicaciones en Hugging Face
+        </h2>
+        <p class="text-xs sm:text-sm text-[#44403C] mt-2 max-w-4xl leading-relaxed">
+          Catálogo maestro de proyectos desplegados y operativos bajo la organización <code>dimensionalpulsar</code>. Cada solución aborda un sector estratégico de negocio con tecnologías de vanguardia (WebGPU, RAG semántico, PWA offline, Docker y Next.js).
+        </p>
+      </div>
+
+      <!-- Sites Grid (7 Cards) -->
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+
+        <!-- Site: OrderFlow AI -->
+        <div class="bg-[#FFFFFF] border border-indigo-500/40 rounded-2xl p-5 shadow-2xl flex flex-col justify-between space-y-4 hover:border-indigo-400 transition">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <div class="w-10 h-10 rounded-xl bg-indigo-600/20 text-indigo-400 border border-indigo-500/30 flex items-center justify-center">
+                <i data-lucide="shopping-bag" class="w-5 h-5"></i>
+              </div>
+              <span class="px-2 py-0.5 rounded-full bg-emerald-950 text-emerald-400 border border-emerald-800 text-[10px] font-bold uppercase flex items-center gap-1">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> En Vivo
+              </span>
+            </div>
+            <h3 class="font-bold text-base text-white">OrderFlow AI — B2B Wholesale OMS</h3>
+            <p class="text-xs text-indigo-400 font-mono mt-0.5">dimensionalpulsar/orderflow</p>
+            <p class="text-xs text-[#44403C] mt-2 leading-relaxed">
+              Plataforma mayorista B2B con cotizador dinámico por volumen, crédito Net 60 y asistente Llama 3.2 1B (q4f16 WebGPU) para ingesta de pedidos en texto libre y cruce de stock.
+            </p>
+          </div>
+          <div class="space-y-3 pt-3 border-t border-[#E5DFD3]">
+            <div class="flex flex-wrap gap-1 text-[10px]">
+              <span class="px-2 py-0.5 bg-[#F8F6F1] text-[#44403C] rounded border border-[#E5DFD3]">Llama 3.2 1B</span>
+              <span class="px-2 py-0.5 bg-[#F8F6F1] text-[#44403C] rounded border border-[#E5DFD3]">Wholesale B2B</span>
+              <span class="px-2 py-0.5 bg-[#F8F6F1] text-[#44403C] rounded border border-[#E5DFD3]">Multi-Hub Stock</span>
+              <span class="px-2 py-0.5 bg-[#F8F6F1] text-[#44403C] rounded border border-[#E5DFD3]">Facturación CFDI</span>
+            </div>
+            <a href="https://dimensionalpulsar-orderflow.static.hf.space" target="_self"
+               class="w-full py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-xs flex items-center justify-center gap-1.5 transition shadow-lg shadow-indigo-600/20">
+              <span>Abrir OrderFlow B2B</span>
+              <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+            </a>
+          </div>
+        </div>
+
+        <!-- Site: Sentinel CX -->
+        <div class="bg-[#FFFFFF] border border-rose-500/40 rounded-2xl p-5 shadow-2xl flex flex-col justify-between space-y-4 hover:border-rose-400 transition">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <div class="w-10 h-10 rounded-xl bg-rose-600/20 text-rose-400 border border-rose-500/30 flex items-center justify-center">
+                <i data-lucide="shield-alert" class="w-5 h-5"></i>
+              </div>
+              <span class="px-2 py-0.5 rounded-full bg-emerald-950 text-emerald-400 border border-emerald-800 text-[10px] font-bold uppercase flex items-center gap-1">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> En Vivo
+              </span>
+            </div>
+            <h3 class="font-bold text-base text-white">Sentinel CX — Postventa, RMA & Fraude</h3>
+            <p class="text-xs text-rose-400 font-mono mt-0.5">dimensionalpulsar/sentinel-cx</p>
+            <p class="text-xs text-[#44403C] mt-2 leading-relaxed">
+              Auditoría de entregas tardías, clasificación de causa raíz con IA en devoluciones, prevención de fraude en contracargos y redacción de respuestas con cupones dinámicos.
+            </p>
+          </div>
+          <div class="space-y-3 pt-3 border-t border-[#E5DFD3]">
+            <div class="flex flex-wrap gap-1 text-[10px]">
+              <span class="px-2 py-0.5 bg-[#F8F6F1] text-[#44403C] rounded border border-[#E5DFD3]">Llama 3.2 1B</span>
+              <span class="px-2 py-0.5 bg-[#F8F6F1] text-[#44403C] rounded border border-[#E5DFD3]">Antifraude</span>
+              <span class="px-2 py-0.5 bg-[#F8F6F1] text-[#44403C] rounded border border-[#E5DFD3]">SLA Envíos</span>
+              <span class="px-2 py-0.5 bg-[#F8F6F1] text-[#44403C] rounded border border-[#E5DFD3]">CSAT Reseñas</span>
+            </div>
+            <a href="https://dimensionalpulsar-sentinel-cx.static.hf.space" target="_self"
+               class="w-full py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-semibold text-xs flex items-center justify-center gap-1.5 transition shadow-lg shadow-rose-600/20">
+              <span>Abrir Sentinel CX</span>
+              <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+            </a>
+          </div>
+        </div>
+
+
+        <!-- Site 1: Agente WebGPU -->
+        <div class="bg-[#FFFFFF] border border-purple-500/40 rounded-2xl p-5 shadow-2xl flex flex-col justify-between space-y-4 hover:border-purple-400 transition">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <div class="w-10 h-10 rounded-xl bg-purple-600/20 text-purple-400 border border-purple-500/30 flex items-center justify-center">
+                <i data-lucide="bot" class="w-5 h-5"></i>
+              </div>
+              <span class="px-2 py-0.5 rounded-full bg-emerald-950 text-emerald-400 border border-emerald-800 text-[10px] font-bold uppercase flex items-center gap-1">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> En Vivo
+              </span>
+            </div>
+            <h3 class="font-bold text-base text-white">Agente de Negocios WebGPU</h3>
+            <p class="text-xs text-purple-300 font-mono mt-0.5">dimensionalpulsar/agente</p>
+            <p class="text-xs text-[#44403C] mt-2 leading-relaxed">
+              Inferencia local en el navegador con aceleración WebGPU y modelos cuantizados en <strong>q4f16</strong> (Llama 3.2 / Qwen 2.5). Asesor ejecutivo en ROI, auditoría ERP y pricing con voz en tiempo real.
+            </p>
+          </div>
+          <div class="space-y-3 pt-3 border-t border-[#E5DFD3]">
+            <div class="flex flex-wrap gap-1 text-[10px]">
+              <span class="px-2 py-0.5 bg-[#F8F6F1] text-[#44403C] rounded border border-[#E5DFD3]">WebGPU</span>
+              <span class="px-2 py-0.5 bg-[#F8F6F1] text-[#44403C] rounded border border-[#E5DFD3]">q4f16_1</span>
+              <span class="px-2 py-0.5 bg-[#F8F6F1] text-[#44403C] rounded border border-[#E5DFD3]">MLC-LLM</span>
+              <span class="px-2 py-0.5 bg-[#F8F6F1] text-[#44403C] rounded border border-[#E5DFD3]">Zero Server Cost</span>
+            </div>
+                    <a href="https://dimensionalpulsar-portafolios.static.hf.space" target="_self"
+           class="flex items-center space-x-1.5 px-3 py-1.5 rounded-lg bg-brand-600/20 text-brand-300 border border-brand-500/40 shadow-sm font-semibold">
+          <i data-lucide="layout-grid" class="w-3.5 h-3.5 text-brand-400"></i>
+          <span>Portafolios Hub</span>
+        </a>
+
+<a href="https://dimensionalpulsar-agente.static.hf.space" target="_self"
+               class="w-full py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-semibold text-xs flex items-center justify-center gap-1.5 transition shadow-lg shadow-purple-600/20">
+              <span>Abrir Agente WebGPU</span>
+              <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+            </a>
+          </div>
+        </div>
+
+        <!-- Site 2: Agenda con RAG -->
+        <div class="bg-[#FFFFFF] border border-emerald-500/40 rounded-2xl p-5 shadow-2xl flex flex-col justify-between space-y-4 hover:border-emerald-400 transition">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <div class="w-10 h-10 rounded-xl bg-emerald-600/20 text-emerald-400 border border-emerald-500/30 flex items-center justify-center">
+                <i data-lucide="calendar" class="w-5 h-5"></i>
+              </div>
+              <span class="px-2 py-0.5 rounded-full bg-emerald-950 text-emerald-400 border border-emerald-800 text-[10px] font-bold uppercase flex items-center gap-1">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> En Vivo
+              </span>
+            </div>
+            <h3 class="font-bold text-base text-white">Agenda Pro con RAG</h3>
+            <p class="text-xs text-emerald-400 font-mono mt-0.5">dimensionalpulsar/agenda</p>
+            <p class="text-xs text-[#44403C] mt-2 leading-relaxed">
+              Agendamiento interactivo para <strong>Clínicas Médicas</strong> y <strong>Gimnasios / Fitness</strong>. Motor RAG documental con búsqueda semántica para preparación de citas, seguros, pases QR y WhatsApp.
+            </p>
+          </div>
+          <div class="space-y-3 pt-3 border-t border-[#E5DFD3]">
+            <div class="flex flex-wrap gap-1 text-[10px]">
+              <span class="px-2 py-0.5 bg-[#F8F6F1] text-[#44403C] rounded border border-[#E5DFD3]">RAG Vector Search</span>
+              <span class="px-2 py-0.5 bg-[#F8F6F1] text-[#44403C] rounded border border-[#E5DFD3]">Pases QR</span>
+              <span class="px-2 py-0.5 bg-[#F8F6F1] text-[#44403C] rounded border border-[#E5DFD3]">Export .ICS</span>
+              <span class="px-2 py-0.5 bg-[#F8F6F1] text-[#44403C] rounded border border-[#E5DFD3]">Clínica & Gym</span>
+            </div>
+            <a href="https://dimensionalpulsar-agenda.static.hf.space" target="_self"
+               class="w-full py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs flex items-center justify-center gap-1.5 transition shadow-lg shadow-emerald-600/20">
+              <span>Abrir Agenda Pro RAG</span>
+              <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+            </a>
+          </div>
+        </div>
+
+        <!-- Site 3: ERPNext Lab (Current) -->
+        <div class="bg-[#FFFFFF] border border-blue-500/40 rounded-2xl p-5 shadow-2xl flex flex-col justify-between space-y-4 hover:border-blue-400 transition ring-1 ring-blue-500/20">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <div class="w-10 h-10 rounded-xl bg-blue-600/20 text-blue-400 border border-blue-500/30 flex items-center justify-center">
+                <i data-lucide="layers" class="w-5 h-5"></i>
+              </div>
+              <span class="px-2 py-0.5 rounded-full bg-blue-950 text-blue-400 border border-blue-800 text-[10px] font-bold uppercase flex items-center gap-1">
+                <span class="w-1.5 h-1.5 rounded-full bg-blue-400"></span> Actual
+              </span>
+            </div>
+            <h3 class="font-bold text-base text-white">ERPNext Compras & Lab GTID</h3>
+            <p class="text-xs text-blue-400 font-mono mt-0.5">dimensionalpulsar/ERPNext</p>
+            <p class="text-xs text-[#44403C] mt-2 leading-relaxed">
+              Laboratorio de infraestructura empresarial: replicación GTID MariaDB, contingencia failover, PWA de compras offline con idempotencia SHA-256 y mapa mental de arquitectura.
+            </p>
+          </div>
+          <div class="space-y-3 pt-3 border-t border-[#E5DFD3]">
+            <div class="flex flex-wrap gap-1 text-[10px]">
+              <span class="px-2 py-0.5 bg-[#F8F6F1] text-[#44403C] rounded border border-[#E5DFD3]">MariaDB GTID</span>
+              <span class="px-2 py-0.5 bg-[#F8F6F1] text-[#44403C] rounded border border-[#E5DFD3]">PWA Dexie.js</span>
+              <span class="px-2 py-0.5 bg-[#F8F6F1] text-[#44403C] rounded border border-[#E5DFD3]">Idempotencia</span>
+              <span class="px-2 py-0.5 bg-[#F8F6F1] text-[#44403C] rounded border border-[#E5DFD3]">Mapa Mental</span>
+            </div>
+            <button onclick="document.querySelector('[data-tab=tab-app]').click()"
+                    class="w-full py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-semibold text-xs flex items-center justify-center gap-1.5 transition shadow-lg shadow-blue-600/20">
+              <span>Ver App Compras PWA</span>
+              <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Site 4: Resto OS -->
+        <div class="bg-[#FFFFFF] border border-amber-500/40 rounded-2xl p-5 shadow-2xl flex flex-col justify-between space-y-4 hover:border-amber-400 transition">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <div class="w-10 h-10 rounded-xl bg-amber-600/20 text-amber-400 border border-amber-500/30 flex items-center justify-center">
+                <i data-lucide="utensils" class="w-5 h-5"></i>
+              </div>
+              <span class="px-2 py-0.5 rounded-full bg-emerald-950 text-emerald-400 border border-emerald-800 text-[10px] font-bold uppercase flex items-center gap-1">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> Docker Space
+              </span>
+            </div>
+            <h3 class="font-bold text-base text-white">Resto OS Premium</h3>
+            <p class="text-xs text-amber-400 font-mono mt-0.5">dimensionalpulsar/restaurante</p>
+            <p class="text-xs text-[#44403C] mt-2 leading-relaxed">
+              Sistema integral de gestión de restaurantes: carta digital interactiva por código QR, comandero POS de pedidos en tiempo real, gestión de comandas y analítica de ticket promedio.
+            </p>
+          </div>
+          <div class="space-y-3 pt-3 border-t border-[#E5DFD3]">
+            <div class="flex flex-wrap gap-1 text-[10px]">
+              <span class="px-2 py-0.5 bg-[#F8F6F1] text-[#44403C] rounded border border-[#E5DFD3]">React 19</span>
+              <span class="px-2 py-0.5 bg-[#F8F6F1] text-[#44403C] rounded border border-[#E5DFD3]">Vite</span>
+              <span class="px-2 py-0.5 bg-[#F8F6F1] text-[#44403C] rounded border border-[#E5DFD3]">Carta QR</span>
+              <span class="px-2 py-0.5 bg-[#F8F6F1] text-[#44403C] rounded border border-[#E5DFD3]">POS Comandero</span>
+            </div>
+            <a href="https://dimensionalpulsar-restaurante.hf.space" target="_self"
+               class="w-full py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-semibold text-xs flex items-center justify-center gap-1.5 transition shadow-lg shadow-amber-600/20">
+              <span>Abrir Resto OS</span>
+              <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+            </a>
+          </div>
+        </div>
+
+        <!-- Site 5: NEXUS ERP & CRM -->
+        <div class="bg-[#FFFFFF] border border-cyan-500/40 rounded-2xl p-5 shadow-2xl flex flex-col justify-between space-y-4 hover:border-cyan-400 transition">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <div class="w-10 h-10 rounded-xl bg-cyan-600/20 text-cyan-400 border border-cyan-500/30 flex items-center justify-center">
+                <i data-lucide="layout-grid" class="w-5 h-5"></i>
+              </div>
+              <span class="px-2 py-0.5 rounded-full bg-emerald-950 text-emerald-400 border border-emerald-800 text-[10px] font-bold uppercase flex items-center gap-1">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> Docker Space
+              </span>
+            </div>
+            <h3 class="font-bold text-base text-white">NEXUS ERP & CRM Empresarial</h3>
+            <p class="text-xs text-cyan-400 font-mono mt-0.5">dimensionalpulsar/NEXUS</p>
+            <p class="text-xs text-[#44403C] mt-2 leading-relaxed">
+              Suite corporativa en Next.js 15: embudo de oportunidades comerciales CRM, gestión de clientes, facturación electrónica, catálogo de artículos e indicadores ejecutivos.
+            </p>
+          </div>
+          <div class="space-y-3 pt-3 border-t border-[#E5DFD3]">
+            <div class="flex flex-wrap gap-1 text-[10px]">
+              <span class="px-2 py-0.5 bg-[#F8F6F1] text-[#44403C] rounded border border-[#E5DFD3]">Next.js 15</span>
+              <span class="px-2 py-0.5 bg-[#F8F6F1] text-[#44403C] rounded border border-[#E5DFD3]">CRM Pipeline</span>
+              <span class="px-2 py-0.5 bg-[#F8F6F1] text-[#44403C] rounded border border-[#E5DFD3]">Tailwind 4</span>
+              <span class="px-2 py-0.5 bg-[#F8F6F1] text-[#44403C] rounded border border-[#E5DFD3]">Recharts</span>
+            </div>
+            <a href="https://dimensionalpulsar-nexus.hf.space" target="_self"
+               class="w-full py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-semibold text-xs flex items-center justify-center gap-1.5 transition shadow-lg shadow-cyan-600/20">
+              <span>Abrir NEXUS CRM</span>
+              <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+            </a>
+          </div>
+        </div>
+
+      </div>
+
+    </section>
+
+
+  </main>
+
+  <!-- Modal: Configuration (Real ERPNext URL & Tokens) -->
+  <div id="config-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+    <div class="glass-panel max-w-md w-full p-6 rounded-2xl border border-[#DDD7CB] space-y-4">
+      <div class="flex items-center justify-between border-b border-[#E5DFD3] pb-3">
+        <h3 class="text-base font-bold text-white flex items-center gap-2">
+          <i data-lucide="sliders" class="w-5 h-5 text-blue-400"></i> Configuración de Conexión
+        </h3>
+        <button id="close-config-btn" class="text-[#57534E] hover:text-white">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="space-y-3 text-xs">
+        <div>
+          <label class="block font-semibold text-[#44403C] mb-1">Modo de Operación</label>
+          <select id="cfg-mode" class="w-full bg-[#FFFFFF] border border-[#DDD7CB] rounded-lg p-2 text-white">
+            <option value="simulated">Laboratorio Virtual Integrado (Recomendado para evaluación)</option>
+            <option value="real">Instancia Real Frappe / ERPNext (REST API)</option>
+          </select>
+        </div>
+        <div>
+          <label class="block font-semibold text-[#44403C] mb-1">URL Base de ERPNext</label>
+          <input type="text" id="cfg-url" value="http://localhost:8080" class="w-full bg-[#FFFFFF] border border-[#DDD7CB] rounded-lg p-2 text-white font-mono">
+        </div>
+        <div>
+          <label class="block font-semibold text-[#44403C] mb-1">API Key</label>
+          <input type="text" id="cfg-api-key" placeholder="6b93a0..." class="w-full bg-[#FFFFFF] border border-[#DDD7CB] rounded-lg p-2 text-white font-mono">
+        </div>
+        <div>
+          <label class="block font-semibold text-[#44403C] mb-1">API Secret</label>
+          <input type="password" id="cfg-api-secret" placeholder="••••••••••••" class="w-full bg-[#FFFFFF] border border-[#DDD7CB] rounded-lg p-2 text-white font-mono">
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button id="save-config-btn" class="bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs px-4 py-2 rounded-lg">Guardar Configuración</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Purchase Receipt (Recepción de Mercancía) -->
+  <div id="receipt-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+    <div class="glass-panel max-w-xl w-full p-6 rounded-2xl border border-[#DDD7CB] space-y-4">
+      <div class="flex items-center justify-between border-b border-[#E5DFD3] pb-3">
+        <div>
+          <h3 class="text-base font-bold text-white flex items-center gap-2">
+            <i data-lucide="package-check" class="w-5 h-5 text-purple-400"></i> Crear Recibo de Compra (Purchase Receipt)
+          </h3>
+          <p id="receipt-order-ref" class="text-xs text-purple-400">Orden vinculada: PUR-ORD-XXXX</p>
+        </div>
+        <button id="close-receipt-btn" class="text-[#57534E] hover:text-white">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="space-y-3 text-xs">
+        <div>
+          <label class="block font-semibold text-[#44403C] mb-1">Almacén Receptor</label>
+          <input type="text" id="receipt-warehouse-input" value="Almacén Central - OC" class="w-full bg-[#FFFFFF] border border-[#DDD7CB] rounded-lg p-2 text-[#1C1917]">
+        </div>
+
+        <div class="space-y-2">
+          <span class="font-semibold text-[#44403C]">Renglones a Recibir:</span>
+          <div class="border border-[#E5DFD3] rounded-lg overflow-hidden">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-[#FFFFFF] text-[#57534E]">
+                <tr>
+                  <th class="p-2">Artículo</th>
+                  <th class="p-2">Total Orden</th>
+                  <th class="p-2">Ya Recibido</th>
+                  <th class="p-2">Saldo Pendiente</th>
+                  <th class="p-2 w-28">Cant. a Recibir</th>
+                </tr>
+              </thead>
+              <tbody id="receipt-items-tbody" class="divide-y divide-[#E5DFD3]">
+                <!-- Injected via JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex justify-end gap-2 pt-3 border-t border-[#E5DFD3]">
+        <button id="cancel-receipt-btn" class="px-3 py-1.5 bg-[#F3EFE8] text-[#44403C] rounded-lg text-xs font-semibold">Cancelar</button>
+        <button id="confirm-receipt-btn" class="px-4 py-1.5 bg-purple-600 hover:bg-purple-500 text-white rounded-lg text-xs font-bold shadow-lg shadow-purple-500/20">Confirmar Recepción</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Notification Toast Container -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 space-y-2 max-w-sm w-full pointer-events-none"></div>
+
+  <!-- App Main Logic Script -->
+  <script src="app.js"></script>
+
+  <script>
+    // Mind Map Node Inspector Dictionary
+    const MINDMAP_NODES = {
+      'center-core': {
+        category: 'Núcleo Central',
+        code: 'CORE-00',
+        title: 'ERPNext & Infraestructura Empresarial',
+        color: 'bg-purple-500',
+        desc: 'El núcleo unificado que orquesta la gestión transaccional de compras, inventarios y finanzas mediante una base de datos MariaDB replicada con GTID y una PWA con soporte offline.',
+        specs: { 'Framework': 'Frappe v15 / Python', 'Base de Datos': 'MariaDB 10.11 GTID', 'Consistencia': 'Idempotencia SHA-256' },
+        targetTab: 'tab-app'
+      },
+      'frappe-core': {
+        category: 'Arquitectura Framework',
+        code: 'CORE-01',
+        title: 'Arquitectura Frappe Framework',
+        color: 'bg-blue-500',
+        desc: 'Framework data-driven en Python donde cada modelo es un DocType con metadatos JSON, ORM nativo, encolamiento asíncrono con Redis RQ y websockets para eventos en tiempo real.',
+        specs: { 'Patrón': 'Metadata-driven MVC', 'ORM': 'Frappe Query Builder', 'Asincronía': 'Redis RQ' },
+        targetTab: 'tab-theory'
+      },
+      'frappe-doctypes': {
+        category: 'Modelado de Datos',
+        code: 'DOC-01',
+        title: 'DocTypes Engine & Metadatos',
+        color: 'bg-blue-500',
+        desc: 'Los DocTypes definen esquema, permisos de lectura/escritura por rol y reglas de validación en tiempo de ejecución sin escribir sentencias DDL manuales.',
+        specs: { 'Definición': 'JSON Declarativo', 'Validaciones': 'Python Controllers', 'Permisos': 'Role-Based Access Control' },
+        targetTab: 'tab-theory'
+      },
+      'frappe-async': {
+        category: 'Colas y Procesos',
+        code: 'ASYNC-01',
+        title: 'Redis Queue & Socket.IO',
+        color: 'bg-blue-500',
+        desc: 'Gestión de tareas pesadas en segundo plano (generación de informes, correos) y propagación instantánea de eventos a la interfaz web mediante WebSockets.',
+        specs: { 'Broker': 'Redis 7.x', 'Colas': 'Short / Default / Long', 'Socket': 'Node.js Socket.IO' },
+        targetTab: 'tab-theory'
+      },
+      'mariadb-core': {
+        category: 'Base de Datos & HA',
+        code: 'HA-01',
+        title: 'Replicación MariaDB GTID & Alta Disponibilidad',
+        color: 'bg-emerald-500',
+        desc: 'Topología Primario-Réplica libre de coordenadas mediante identificadores de transacción globales (GTID), garantizando tolerancia a fallos y conmutación automática.',
+        specs: { 'Motor': 'MariaDB 10.11 InnoDB', 'Identificador': 'GTID Domain-Server-Seq', 'Split': 'ProxySQL Read/Write' },
+        targetTab: 'tab-infra'
+      },
+      'gtid-failover': {
+        category: 'Contingencia',
+        code: 'HA-02',
+        title: 'Failover Automático con Orchestrator / ProxySQL',
+        color: 'bg-emerald-500',
+        desc: 'Detección proactiva de caídas en el nodo maestro en menos de 5 segundos, promoviendo al esclavo a lectura/escritura sin intervención humana.',
+        specs: { 'Detección': '< 5 segundos', 'Promoción': 'SET GLOBAL read_only=OFF', 'Proxy': 'ProxySQL auto-reroute' },
+        targetTab: 'tab-infra'
+      },
+      'gtid-binlog': {
+        category: 'Mecanismo de Replicación',
+        code: 'HA-03',
+        title: 'Binary Log con Posicionamiento GTID',
+        color: 'bg-emerald-500',
+        desc: 'El log binario registra cada evento atómico permitiendo recuperación punto en el tiempo (PITR) y topologías en anillo o multi-fuente seguras.',
+        specs: { 'Formato': 'ROW-based binlog', 'Consistencia': 'ACID estricto', 'Checksum': 'CRC32 habilitado' },
+        targetTab: 'tab-theory'
+      },
+      'compras-core': {
+        category: 'Flujo de Negocio',
+        code: 'PROC-01',
+        title: 'Ciclo de Compras PWA & Sincronización Offline',
+        color: 'bg-amber-500',
+        desc: 'Flujo formalizado: Solicitud de Material -> Orden de Compra -> Recibo de Mercancía -> Factura. Permite operar en zonas sin internet con almacenamiento local.',
+        specs: { 'Base Local': 'IndexedDB (Dexie.js)', 'Offline': 'Service Worker PWA', 'Sincronización': 'Background Sync Queue' },
+        targetTab: 'tab-app'
+      },
+      'pwa-idempotency': {
+        category: 'Seguridad Transaccional',
+        code: 'PROC-02',
+        title: 'Idempotencia con Claves Criptográficas SHA-256',
+        color: 'bg-amber-500',
+        desc: 'Garantiza que una orden de compra o recepción retransmitida varias veces por inestabilidad de red sólo se ejecute una única vez en la base de datos.',
+        specs: { 'Algoritmo': 'SHA-256 Digest', 'Payload': 'Proveedor+Timestamp+Total+Renglones', 'Resultado': 'Cero órdenes duplicadas' },
+        targetTab: 'tab-theory'
+      },
+      'pwa-dexie': {
+        category: 'Almacenamiento Local',
+        code: 'PROC-03',
+        title: 'IndexedDB & Dexie.js Reactive Store',
+        color: 'bg-amber-500',
+        desc: 'Base de datos embebida en el navegador que almacena el catálogo de artículos, órdenes pendientes y recibos para garantizar latencia cero al capturar compras.',
+        specs: { 'Capacidad': '> 500 MB locales', 'Rendimiento': 'Sub-millisecond query', 'Reactividad': 'Observable Collections' },
+        targetTab: 'tab-app'
+      },
+      'seguridad-core': {
+        category: 'Seguridad & Auditoría',
+        code: 'SEC-01',
+        title: 'Políticas de Seguridad & Respaldo DRP',
+        color: 'bg-rose-500',
+        desc: 'Estrategia integral de protección de datos con copias de seguridad físicas en caliente, cifrado en reposo y métricas RPO/RTO exigentes.',
+        specs: { 'Snapshots': 'MariaDB XtraBackup', 'Cifrado': 'AES-256 GCM', 'Almacenamiento': 'S3 Cloud Offsite' },
+        targetTab: 'tab-theory'
+      },
+      'sec-backup': {
+        category: 'Respaldo Físico',
+        code: 'SEC-02',
+        title: 'XtraBackup en Caliente & S3 Offsite',
+        color: 'bg-rose-500',
+        desc: 'Copia física a nivel de bloques de datos sin interrumpir las transacciones ni bloquear tablas InnoDB, con transferencia cifrada a la nube.',
+        specs: { 'Bloqueo': 'Zero lock en InnoDB', 'Compresión': 'zstd multithread', 'Destino': 'Bucket S3 Inmutable' },
+        targetTab: 'tab-theory'
+      },
+      'sec-rpo': {
+        category: 'Métricas de Continuidad',
+        code: 'SEC-03',
+        title: 'Objetivos RPO (< 15 min) y RTO (< 30 min)',
+        color: 'bg-rose-500',
+        desc: 'Garantía contractual de pérdida máxima de información tolerable y tiempo de restauración total ante incidentes catastróficos.',
+        specs: { 'RPO': '< 15 minutos (binlog continuo)', 'RTO': '< 30 minutos (script automatizado)', 'Verificación': 'Pruebas mensuales de restore' },
+        targetTab: 'tab-theory'
+      },
+      'orderflow-node': {
+        category: 'OMS & Wholesale',
+        code: 'OMS-01',
+        title: 'OrderFlow AI — B2B Wholesale Portal & Cotizador',
+        color: 'bg-indigo-500',
+        desc: 'Plataforma de ventas al por mayor con listas de precios escalonadas por volumen, crédito Net 60 y asistente Llama 3.2 1B para captura en lenguaje natural.',
+        specs: { 'Modelo IA': 'Llama 3.2 1B q4f16', 'Lógica': 'Escalas de Volumen', 'Inventario': 'Multi-Hub Nacional' },
+        targetTab: 'tab-sitemap'
+      },
+      'sentinel-node': {
+        category: 'Postventa & Auditoría',
+        code: 'CX-01',
+        title: 'Sentinel CX — Auditoría de Envíos, RMA & Antifraude',
+        color: 'bg-rose-500',
+        desc: 'Centro de control de postventa con detección de contracargos fraudulentos, auditoría de transportistas y generación de cartas de retención con cupones dinámicos.',
+        specs: { 'Modelo IA': 'Llama 3.2 1B q4f16', 'Detección': 'Causa Raíz & Fraude', 'SLA': 'Auditoría Envíos' },
+        targetTab: 'tab-sitemap'
+      },
+      'portafolio-core': {
+        category: 'Ecosistema',
+        code: 'PORT-00',
+        title: 'Ecosistema Completo Dimensional Pulsar',
+        color: 'bg-cyan-500',
+        desc: 'Red de 5 soluciones especializadas en Hugging Face: Agente de Negocios WebGPU, Agenda Médica/Fitness con RAG, ERPNext Lab, Resto OS y NEXUS CRM.',
+        specs: { 'Proyectos': '5 Espacios Activos', 'Tecnologías': 'WebGPU, RAG, GTID, Next.js, Docker', 'Organización': 'dimensionalpulsar' },
+        targetTab: 'tab-sitemap'
+      }
+    };
+
+    function selectMindmapNode(nodeKey) {
+      const node = MINDMAP_NODES[nodeKey] || MINDMAP_NODES['center-core'];
+      document.getElementById('node-category').textContent = node.category;
+      document.getElementById('node-code').textContent = node.code;
+      document.getElementById('node-title').textContent = node.title;
+      document.getElementById('node-desc').textContent = node.desc;
+      document.getElementById('node-tag-color').className = `w-3 h-3 rounded-full ${node.color}`;
+
+      const specList = document.getElementById('node-spec-list');
+      specList.innerHTML = Object.entries(node.specs).map(([k, v]) => `
+        <div class="flex justify-between">
+          <span class="text-[#78716C]">${k}:</span>
+          <strong class="text-[#1C1917]">${v}</strong>
+        </div>
+      `).join('');
+
+      document.getElementById('btn-node-navigate').onclick = () => {
+        const targetBtn = document.querySelector(`[data-tab="${node.targetTab}"]`);
+        if (targetBtn) targetBtn.click();
+      };
+    }
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,12 @@
+[mariadb]
+server_id = 2
+log_bin = /var/log/mysql/mariadb-bin
+log_bin_index = /var/log/mysql/mariadb-bin.index
+binlog_format = ROW
+gtid_domain_id = 0
+log_slave_updates = 1
+expire_logs_days = 7
+character-set-server = utf8mb4
+collation-server = utf8mb4_unicode_ci
+bind-address = 0.0.0.0
+read_only = ON

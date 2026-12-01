@@ -1,0 +1,81 @@
+version: '3.8'
+
+networks:
+  frappe-net:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.28.0.0/16
+
+volumes:
+  mariadb_primary_data:
+  mariadb_replica_data:
+  erpnext_sites:
+  redis_data:
+
+services:
+  mariadb-primary:
+    image: mariadb:10.6
+    container_name: mariadb-primary
+    restart: always
+    networks:
+      frappe-net:
+        ipv4_address: 172.28.0.10
+    environment:
+      MYSQL_ROOT_PASSWORD: admin_password_secure
+      MYSQL_DATABASE: erpnext_db
+      MYSQL_USER: erpnext_user
+      MYSQL_PASSWORD: erpnext_db_password
+    volumes:
+      - mariadb_primary_data:/var/lib/mysql
+      - ./mariadb-primary.cnf:/etc/mysql/conf.d/replication.cnf:ro
+    ports:
+      - "3306:3306"
+
+  mariadb-replica:
+    image: mariadb:10.6
+    container_name: mariadb-replica
+    restart: always
+    networks:
+      frappe-net:
+        ipv4_address: 172.28.0.11
+    environment:
+      MYSQL_ROOT_PASSWORD: admin_password_secure
+    volumes:
+      - mariadb_replica_data:/var/lib/mysql
+      - ./mariadb-replica.cnf:/etc/mysql/conf.d/replication.cnf:ro
+    ports:
+      - "3307:3306"
+
+  redis-cache:
+    image: redis:6.2-alpine
+    container_name: redis-cache
+    restart: always
+    networks:
+      - frappe-net
+    volumes:
+      - redis_data:/data
+
+  erpnext-backend:
+    image: frappe/erpnext-worker:v15.22.0
+    container_name: erpnext-backend
+    restart: always
+    networks:
+      - frappe-net
+    environment:
+      - DB_HOST=mariadb-primary
+      - DB_PORT=3306
+      - REDIS_CACHE=redis://redis-cache:6379
+    volumes:
+      - erpnext_sites:/home/frappe/frappe-bench/sites
+
+  erpnext-frontend:
+    image: frappe/frappe-custom:v15.22.0
+    container_name: erpnext-frontend
+    restart: always
+    networks:
+      - frappe-net
+    ports:
+      - "8080:8080"
+    volumes:
+      - erpnext_sites:/home/frappe/frappe-bench/sites
